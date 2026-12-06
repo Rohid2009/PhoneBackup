@@ -1,0 +1,20 @@
+Device API: 34
+Performing Streamed Install
+Success
+== Launch ==
+Starting: Intent { cmp=tj.rohid.phonebackup/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: tj.rohid.phonebackup/.ui.MainActivity
+TotalTime: 3975
+WaitTime: 3979
+Complete
+PID after launch: 2499
+Sign-in button visible: YES
+== Tap sign-in ==
+Focused window after tap:   mCurrentFocus=Window{c9748a1 u0 com.google.android.gms/com.google.android.gms.auth.uiflows.addaccount.PreAddAccountActivity}
+  mFocusedApp=ActivityRecord{53ad5f0 u0 com.google.android.gms/.auth.uiflows.addaccount.PreAddAccountActivity t8}
+== Back to app, rotate, dark mode ==
+Landscape: sign-in button reachable: YES
+PID at end: 2499
+RESULT: PASS (no crash)
