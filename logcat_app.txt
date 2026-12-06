@@ -1,0 +1,84 @@
+12-06 20:16:54.960  4090  4090 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:16:54.961  4090  4090 D AndroidRuntime: CheckJNI is OFF
+12-06 20:16:54.988  4090  4090 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-06 20:16:54.997  1629  2189 I ActivityManager: START u0 {flg=0x10000000 cmp=tj.rohid.phonebackup/.ui.MainActivity} from uid 2000 on display 0
+12-06 20:16:55.012  1629  1641 I ActivityManager: Start proc 4100:tj.rohid.phonebackup/u0a80 for activity tj.rohid.phonebackup/.ui.MainActivity
+12-06 20:16:55.040  4100  4100 W System  : ClassLoader referenced unknown path: /data/app/tj.rohid.phonebackup-1/lib/x86
+12-06 20:16:55.575  1629  1650 I ActivityManager: Displayed tj.rohid.phonebackup/.ui.MainActivity: +574ms
+12-06 20:16:55.576  4090  4090 D AndroidRuntime: Shutting down VM
+12-06 20:16:55.600  1629  1650 I WindowManager: Destroying surface Surface(name=Starting tj.rohid.phonebackup) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.destroyOrSaveSurface:2100 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.WindowStateAnimator.stepAnimationLocked:491 com.android.server.wm.WindowAnimator.updateWindowsLocked:303 com.android.server.wm.WindowAnimator.animateLocked:704 
+12-06 20:16:58.099  2236  3912 I Authzen : [DeviceStateSyncManager] Device state updated successfully.
+12-06 20:17:00.833  4100  4123 D ProfileInstaller: Installing profile for tj.rohid.phonebackup
+12-06 20:17:03.762  4132  4132 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:03.763  4132  4132 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:03.881  4132  4132 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 20:17:04.910  4132  4132 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8000a50e; boundsInParent: Rect(0, 0 - 0, 56); boundsInScreen: Rect(320, 28 - 320, 84); packageName: tj.rohid.phonebackup; className: androidx.appcompat.widget.LinearLayoutCompat; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-06 20:17:04.915  4132  4132 D AndroidRuntime: Shutting down VM
+12-06 20:17:05.114  4149  4149 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:05.115  4149  4149 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:05.140  4149  4149 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-06 20:17:05.146  4149  4149 D AndroidRuntime: Shutting down VM
+12-06 20:17:05.156  1629  3254 I ActivityManager: START u0 {act=com.google.android.gms.auth.GOOGLE_SIGN_IN pkg=tj.rohid.phonebackup cmp=tj.rohid.phonebackup/com.google.android.gms.auth.api.signin.internal.SignInHubActivity (has extras)} from uid 10080 on display 0
+12-06 20:17:06.127  2608  2608 I Auth    : [CommonAuth,ManagedAccountUtil] No DO or PO.
+12-06 20:17:06.128  2608  2608 I Auth    : [AddAccount,IntentResolveHelper] Found activity to handle action com.google.android.gms.auth.addaccount.PRE_ADD_ACCOUNT
+12-06 20:17:06.320  1751  2728 W Auth    : [FactoryResetProtectionManager] Factory reset protection is not supported!
+12-06 20:17:06.752  1629  1650 I WindowManager: Destroying surface Surface(name=tj.rohid.phonebackup/com.google.android.gms.auth.api.signin.internal.SignInHubActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.destroyOrSaveSurface:2100 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.AppWindowAnimator.stepAnimationLocked:427 com.android.server.wm.WindowAnimator.updateAppWindowsLocked:176 com.android.server.wm.WindowAnimator.animateLocked:678 
+12-06 20:17:06.752  1629  1650 I WindowManager: Destroying surface Surface(name=tj.rohid.phonebackup/tj.rohid.phonebackup.ui.MainActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.destroyOrSaveSurface:2100 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.WindowStateAnimator.stepAnimationLocked:491 com.android.server.wm.WindowAnimator.updateWindowsLocked:303 com.android.server.wm.WindowAnimator.animateLocked:704 
+12-06 20:17:07.630  2608  2608 W Auth    : [MinuteMaid,MinuteMaidFragment] com.google.android.androidforwork is not installed on system.
+12-06 20:17:07.654  2608  2608 I Auth    : [BrowserAuthFragment] onPageStarted: Host: accounts.google.com Path: /embedded/setup/android
+12-06 20:17:07.744  2608  2608 I Auth    : [BrowserAuthFragment] onPageStarted: Host: accounts.google.com Path: /v3/signin/identifier
+12-06 20:17:08.391  2608  2608 I Auth    : [BrowserAuthFragment] onPageFinished: Host: accounts.google.com Path: /v3/signin/identifier
+12-06 20:17:08.675  2608  2608 I Auth    : [BrowserAuthFragment] onPageFinished: Host: accounts.google.com Path: /v3/signin/identifier
+12-06 20:17:15.315  4258  4258 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:15.316  4258  4258 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:15.344  4258  4258 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 20:17:16.359  4258  4258 D AndroidRuntime: Shutting down VM
+12-06 20:17:16.547  4273  4273 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:16.548  4273  4273 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:16.574  4273  4273 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-06 20:17:16.582  4273  4273 D AndroidRuntime: Shutting down VM
+12-06 20:17:16.682  1629  2188 I WindowManager: Destroying surface Surface(name=tj.rohid.phonebackup/com.google.android.gms.auth.api.signin.internal.SignInHubActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.destroyOrSaveSurface:2100 com.android.server.wm.WindowManagerService.tryStartExitingAnimation:3024 com.android.server.wm.WindowManagerService.relayoutWindow:2904 com.android.server.wm.Session.relayout:224 android.view.IWindowSession$Stub.onTransact:286 com.android.server.wm.Session.onTransact:145 
+12-06 20:17:19.712  4284  4284 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:19.713  4284  4284 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:19.739  4284  4284 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-06 20:17:19.741  1629  1661 I ActivityManager: START u0 {flg=0x10000000 cmp=tj.rohid.phonebackup/.ui.MainActivity} from uid 2000 on display 0
+12-06 20:17:19.744  4284  4284 D AndroidRuntime: Shutting down VM
+12-06 20:17:22.860  4296  4296 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:22.861  4296  4296 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:22.885  4296  4296 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-06 20:17:22.891  4296  4296 D AndroidRuntime: Shutting down VM
+12-06 20:17:23.010  4307  4307 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:23.011  4307  4307 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:23.035  4307  4307 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-06 20:17:23.037  4307  4307 D AndroidRuntime: Shutting down VM
+12-06 20:17:23.110  1629  2188 I WindowManager: Destroying surface Surface(name=tj.rohid.phonebackup/tj.rohid.phonebackup.ui.MainActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.removeLocked:1456 com.android.server.wm.WindowManagerService.removeWindowInnerLocked:2484 com.android.server.wm.WindowManagerService.removeWindowLocked:2442 com.android.server.wm.WindowManagerService.removeWindowLocked:2311 com.android.server.wm.WindowManagerService.removeWindow:2306 com.android.server.wm.Session.remove:202 
+12-06 20:17:23.167  1629  1650 I WindowManager: Screen frozen for +130ms due to Window{83d7f7a u0 tj.rohid.phonebackup/tj.rohid.phonebackup.ui.MainActivity}
+12-06 20:17:27.208  4324  4324 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:27.209  4324  4324 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:27.234  4324  4324 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-06 20:17:27.236  4324  4324 D AndroidRuntime: Shutting down VM
+12-06 20:17:27.349  4334  4334 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:27.350  4334  4334 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:27.374  4334  4334 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-06 20:17:27.686  4334  4334 D AndroidRuntime: Shutting down VM
+12-06 20:17:28.801  4346  4346 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:28.802  4346  4346 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:28.825  4346  4346 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-06 20:17:29.135  4346  4346 D AndroidRuntime: Shutting down VM
+12-06 20:17:30.251  4357  4357 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:30.252  4357  4357 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:30.276  4357  4357 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-06 20:17:30.584  4357  4357 D AndroidRuntime: Shutting down VM
+12-06 20:17:33.752  4372  4372 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:33.753  4372  4372 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:33.780  4372  4372 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 20:17:34.790  4372  4372 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8000ff37; boundsInParent: Rect(0, 0 - 0, 48); boundsInScreen: Rect(640, 32 - 640, 80); packageName: tj.rohid.phonebackup; className: androidx.appcompat.widget.LinearLayoutCompat; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-06 20:17:34.790  4372  4372 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8000e8b1; boundsInParent: Rect(0, 0 - 120, 120); boundsInScreen: Rect(260, 88 - 380, 8); packageName: tj.rohid.phonebackup; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-06 20:17:34.790  4372  4372 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8000ec72; boundsInParent: Rect(0, 0 - 313, 33); boundsInScreen: Rect(163, 88 - 476, 65); packageName: tj.rohid.phonebackup; className: android.widget.TextView; text: Флешкаи электронии шумо; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-06 20:17:34.793  4372  4372 D AndroidRuntime: Shutting down VM
+12-06 20:17:34.958  4384  4384 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 20:17:34.959  4384  4384 D AndroidRuntime: CheckJNI is OFF
+12-06 20:17:34.984  4384  4384 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-06 20:17:34.987  4384  4384 D AndroidRuntime: Shutting down VM
+12-06 20:17:35.018  1629  2164 I WindowManager: Destroying surface Surface(name=tj.rohid.phonebackup/tj.rohid.phonebackup.ui.MainActivity) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.removeLocked:1456 com.android.server.wm.WindowManagerService.removeWindowInnerLocked:2484 com.android.server.wm.WindowManagerService.removeWindowLocked:2442 com.android.server.wm.WindowManagerService.removeWindowLocked:2311 com.android.server.wm.WindowManagerService.removeWindow:2306 com.android.server.wm.Session.remove:202 
+12-06 20:17:35.085  1629  1650 I WindowManager: Screen frozen for +97ms due to Window{b4bb2a u0 tj.rohid.phonebackup/tj.rohid.phonebackup.ui.MainActivity}
