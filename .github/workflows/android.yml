@@ -1,0 +1,82 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --no-daemon 2>&1 | tee build.log
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "out/PhoneBackup-v1.0.${{ github.run_number }}.apk"
+          ls -la out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhoneBackup-apk
+          path: out/*.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PhoneBackup v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: out/*.apk
+          body: |
+            **PhoneBackup** — флешкаи электронӣ дар Google Drive.
+
+            ### Насб
+            1. `app-debug.apk`-ро дар телефон боргирӣ кунед.
+            2. Файлро кушоед → «Насб» (агар пурсад, ба браузер/менеҷери файл иҷозати «насб аз манбаҳои номаълум» диҳед).
+            3. Барномаро кушоед → «Бо Google ворид шавед» → ба Google Drive иҷозат диҳед.
+
+            Commit: ${{ github.sha }}
+
+      - name: Report build failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Build failed — run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            grep -E "^e: |error:|What went wrong|Could not|Execution failed|> " build.log | head -80 || true
+            echo '----- tail -----'
+            tail -60 build.log || true
+            echo '```'
+          } > report.md
+          gh issue create --title "CI build failed (#${{ github.run_number }})" --body-file report.md
