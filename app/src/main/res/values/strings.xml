@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">PhoneBackup</string>
+    <string name="share_label">Захира дар Drive</string>
+    <string name="signin_title">Флешкаи электронии шумо</string>
+    <string name="signin_body">Акс, видео, мусиқӣ, APK ва ҳар гуна файлро ба Google Drive-и шахсии худ бор кунед, хотираи телефонро озод кунед ва ҳар вақт баргардонед.</string>
+    <string name="signin_button">Бо Google ворид шавед</string>
+    <string name="signin_note">Файлҳо танҳо ба папкаи «PhoneBackup» дар Drive-и худи шумо меравад. Барнома ба файлҳои дигари Drive дастрасӣ надорад.</string>
+    <string name="storage_title">Google Drive</string>
+    <string name="files_header">Файлҳои захирашуда</string>
+    <string name="empty_text">Ҳоло ягон файл нест.\nТугмаи «Бор кардан»-ро пахш кунед.</string>
+    <string name="upload">Бор кардан</string>
+    <string name="restore">Барқарор кардан</string>
+    <string name="delete">Нест кардан</string>
+    <string name="refresh">Навсозӣ</string>
+    <string name="sign_out">Баромадан</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <color name="md_primary">#A8C7FA</color>
+    <color name="md_on_primary">#062E6F</color>
+    <color name="md_primary_container">#0842A0</color>
+    <color name="md_on_primary_container">#D3E3FD</color>
+    <color name="icon_tint">#A8C7FA</color>
+    <color name="thumb_bg">#1F2A3C</color>
+</resources>
