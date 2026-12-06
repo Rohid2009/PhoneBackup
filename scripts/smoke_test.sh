@@ -54,7 +54,11 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 4
 adb exec-out screencap -p > "$OUT/03_landscape.png"
-adb shell input swipe 400 600 400 150 300
+SIZE=$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*')
+W=${SIZE%x*}; H=${SIZE#*x}
+# wm size reports portrait size; in landscape width/height are swapped
+if [ "$W" -lt "$H" ]; then T=$W; W=$H; H=$T; fi
+for n in 1 2 3; do adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 300; sleep 1; done
 sleep 2
 adb exec-out screencap -p > "$OUT/03b_landscape_scrolled.png"
 adb shell uiautomator dump /sdcard/ui3.xml >/dev/null && adb pull /sdcard/ui3.xml "$OUT/03_ui.xml" >/dev/null
