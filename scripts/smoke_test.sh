@@ -54,6 +54,11 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 4
 adb exec-out screencap -p > "$OUT/03_landscape.png"
+adb shell input swipe 400 600 400 150 300
+sleep 2
+adb exec-out screencap -p > "$OUT/03b_landscape_scrolled.png"
+adb shell uiautomator dump /sdcard/ui3.xml >/dev/null && adb pull /sdcard/ui3.xml "$OUT/03_ui.xml" >/dev/null
+grep -q 'id/btnSignIn' "$OUT/03_ui.xml" && log "Landscape: sign-in button reachable: YES" || log "Landscape: sign-in button reachable: NO"
 adb shell settings put system user_rotation 0
 adb shell cmd uimode night yes 2>/dev/null
 sleep 4

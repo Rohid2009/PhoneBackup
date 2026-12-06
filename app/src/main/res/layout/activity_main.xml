@@ -22,14 +22,19 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <!-- ===== Sign-in screen ===== -->
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
             android:id="@+id/signInContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="32dp"
-            android:visibility="gone">
+            android:padding="32dp">
 
             <ImageView
                 android:layout_width="120dp"
@@ -73,6 +78,7 @@
                 android:text="@string/signin_note"
                 android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
         <!-- ===== Main screen ===== -->
         <LinearLayout
