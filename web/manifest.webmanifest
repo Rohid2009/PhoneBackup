@@ -1,0 +1,10 @@
+{
+  "name": "Klubnika_ZF",
+  "short_name": "Klubnika_ZF",
+  "description": "Клубника дар шоколад ва тӯҳфаҳо — Зафаробод",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#FFF9F2",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

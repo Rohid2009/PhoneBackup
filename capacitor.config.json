@@ -1,0 +1,7 @@
+{
+  "appId": "tj.klubnika.zf",
+  "appName": "Klubnika_ZF",
+  "webDir": "web",
+  "backgroundColor": "#FFF9F2",
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,5 @@
+node_modules/
+android/
+test/shots/
+test/sheet*.png
+*.dump
