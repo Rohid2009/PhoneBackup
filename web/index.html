@@ -592,7 +592,7 @@ let ACC=null;try{ACC=JSON.parse(localStorage.getItem('ustod-acc')||'null')}catch
 function setAcc(a){ACC=a;try{a?localStorage.setItem('ustod-acc',JSON.stringify(a)):localStorage.removeItem('ustod-acc')}catch(e){}}
 async function api(action,body){if(INCLAUDE)throw {code:'offline'};let r;
  try{r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({action,token:ACC&&ACC.token||''},body||{}))})}catch(e){throw {code:'offline'}}
- let d=null;try{d=await r.json()}catch(e){}if(!d||typeof d!=='object')throw {code:'server'};
+ let d=null;try{d=await r.json()}catch(e){}if(!d||typeof d!=='object'||(!r.ok&&!d.error))throw {code:'server'};
  if(d.error==='auth'&&ACC&&action!=='login'&&action!=='register'){setAcc(null);setTimeout(()=>{renderStats();if(route==='me')renderMe()},0)}
  return d}
 const BSAMPLE={json:async input=>{if(!ACC){setTimeout(()=>openAuth('signup',true),0);throw {code:'auth'}}
@@ -1296,7 +1296,7 @@ async function submitAuth(f){if(authBusy)return;const fd=new FormData(f),body={u
  if(body.password.length<6){err(T('Парол камаш 6 аломат бошад.','Parol kamida 6 belgi boʻlsin.'));return}
  authBusy=true;drawAuth();try{const d=await api(authMode==='signup'?'register':'login',body);authBusy=false;
   if(d.error){drawAuth();err({taken:T('Ин номи корбар аллакай гирифта шудааст.','Bu username band.'),bad_username:T('Номи корбар нодуруст аст.','Username notoʻgʻri.'),bad_password:T('Парол камаш 6 аломат.','Parol kamida 6 belgi.'),bad_name:T('Номатро навис.','Ismingni yoz.'),bad_login:T('Ном ё парол нодуруст.','Username yoki parol notoʻgʻri.')}[d.error]||T('Хато шуд. Боз кӯшиш кун.','Xato. Yana urinib koʻr.'));return}
-  closeAuth();await afterAuth(d);burst();toast(T('Хуш омадӣ, ','Xush kelibsan, ')+d.user.name+'!')}
+  if(!d.token||!d.user){drawAuth();err(T('Сервер ҳоло омода нест. Каме баъд кӯшиш кун.','Server hali tayyor emas. Keyinroq urinib koʻr.'));return}closeAuth();await afterAuth(d);burst();toast(T('Хуш омадӣ, ','Xush kelibsan, ')+d.user.name+'!')}
  catch(e){authBusy=false;drawAuth();err(e&&e.code==='offline'?T('Интернет нест. Пайвастро санҷ.','Internet yoʻq. Ulanishni tekshir.'):T('Сервер ҷавоб надод. Каме баъд кӯшиш кун.','Server javob bermadi. Keyinroq urinib koʻr.'))}}
 async function logout(){try{await api('logout')}catch(e){}setAcc(null);LG=null;renderMe();toast(T('Аз аккаунт баромадӣ. Прогресс дар ин телефон боқӣ монд.','Akkauntdan chiqding. Progress shu telefonda qoldi.'))}
 /* first launch */
