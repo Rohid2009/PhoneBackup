@@ -1,0 +1,112 @@
+name: Ustod APK
+
+on:
+  push:
+    branches: [ustod]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ustod-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_PASS: ustod-release-key-2026
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # The signing key lives only in this repository's Actions cache, never in the code,
+      # so every new version installs over the old one without deleting the app.
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.ustod-ks
+          key: ustod-signing-key-v1
+
+      - name: Create signing key on first build
+        run: |
+          mkdir -p ~/.ustod-ks
+          if [ ! -f ~/.ustod-ks/ustod.jks ]; then
+            keytool -genkeypair -keystore ~/.ustod-ks/ustod.jks -alias ustod -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Ustod, O=Rohid Shorasulov, C=TJ"
+          fi
+          echo "KS_PATH=$HOME/.ustod-ks/ustod.jks" >> "$GITHUB_ENV"
+
+      - name: Put the web app into the APK
+        run: |
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets
+          cp -r web android/app/src/main/assets/www
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleRelease --stacktrace --no-daemon 2>&1 | tee ../build.log
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Ustod-2.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk out/Ustod.apk
+          ls -la out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ustod-apk
+          path: out/*.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ustod-v2.0.${{ github.run_number }}
+          name: Устод 2.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          files: out/*.apk
+          body: |
+            **Устод** — англисӣ аз Starter то IELTS бо устоди сахтгир (зеҳни сунъӣ), овози худи телефон ва харитаи 3D.
+
+            ### Насб
+            1. `Ustod.apk`-ро дар телефон боргирӣ кунед.
+            2. Файлро кушоед → «Насб». Агар пурсад, ба браузер ё менеҷери файл иҷозати «насб аз манбаҳои номаълум» диҳед.
+            3. Барномаро кушоед → забонро интихоб кунед → аккаунт созед.
+
+            Нусхаи нав болои нусхаи кӯҳна насб мешавад; прогресс гум намешавад.
+
+            Commit: ${{ github.sha }}
+
+      - name: Report build failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Ustod build failed — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            grep -E "error:|What went wrong|Could not|Execution failed|FAILURE|> " build.log | head -80 || true
+            echo '----- tail -----'
+            tail -60 build.log || true
+            echo '```'
+          } > issue.md
+          gh issue create --title "Ustod build failed (run ${{ github.run_number }})" --body-file issue.md || true
