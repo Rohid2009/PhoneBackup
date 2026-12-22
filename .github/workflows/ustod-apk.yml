@@ -65,7 +65,7 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/Ustod-3.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Ustod-3.1.${{ github.run_number }}.apk"
           cp android/app/build/outputs/apk/release/app-release.apk out/Ustod.apk
           ls -la out
 
@@ -78,8 +78,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ustod-v3.0.${{ github.run_number }}
-          name: Устод 3.0.${{ github.run_number }}
+          tag_name: ustod-v3.1.${{ github.run_number }}
+          name: Устод 3.1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: false
           files: out/*.apk

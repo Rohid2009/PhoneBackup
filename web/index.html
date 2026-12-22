@@ -307,10 +307,11 @@ main{width:100%;max-width:1120px;margin:0 auto;padding:16px 16px 104px}
 .boxes div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px}.boxes b{display:block;font-size:20px;font-family:Geologica}
 </style>
 <h2>Луғат</h2>
-<p class="mut">Усули «қуттиҳо»: калимае ки медонӣ, баъд аз 1, 2, 4, 7 ва 14 рӯз бармегардад. Калимае ки намедонӣ, ҳамон рӯз бармегардад.</p>
 <button class="card flash" id="fc" data-act="flip"></button>
-<div class="row" style="margin-top:12px;justify-content:center"><button class="b2" data-act="wsay">Гӯш кун</button><button class="b2" style="border-color:var(--pom);color:var(--pom)" data-act="wno">Намедонам</button><button class="b1" data-act="wyes">Медонам</button></div>
+<div class="wbtn"><button class="b2" data-act="wsay" aria-label="Гӯш кун"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button><button class="b2" style="color:var(--pom)" data-act="wno">Намедонам</button><button class="b1" data-act="wyes">Медонам</button></div>
+<div class="card tray" id="tray"></div>
 <div class="boxes" id="boxes"></div>
+<p class="mut" style="margin-top:10px;font-size:14px">Усули «қуттиҳо»: калимае ки медонӣ, баъд аз 1, 2, 4, 7 ва 14 рӯз бармегардад. Калимае ки намедонӣ, ҳамон рӯз бармегардад.</p>
 </section>
 
 </main>
@@ -319,6 +320,7 @@ main{width:100%;max-width:1120px;margin:0 auto;padding:16px 16px 104px}
 <div id="place" class="hide" style="position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px">
  <div class="card" style="width:min(640px,100%);max-height:90vh;overflow:auto" id="pl-body"></div>
 </div>
+<div id="game" class="hide" role="dialog" aria-modal="true" aria-label="Бозиҳо"><div class="gtop"><button class="x" data-act="gclose" aria-label="Пӯшидан"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="weave gb" id="gbar"><i></i></div><span class="gcombo" id="gcombo"></span></div><div class="gwho"><div id="gface"></div><h2 id="gtitle"></h2></div><div class="gbody" id="gbody"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cmdk" class="hide" role="dialog" aria-modal="true" aria-label="Ҷустуҷӯ"><div class="ck card"><input id="ckq" placeholder="Ба куҷо равем? Масалан: Mock, Writing, луғат…" autocomplete="off" aria-label="Ҷустуҷӯ"><div id="ckl" role="listbox"></div><div class="mut ckh">↑ ↓ интихоб · Enter кушодан · Esc пӯшидан</div></div></div>
 <style id="skin">
@@ -345,7 +347,7 @@ button{border-radius:14px;min-height:48px}
 .kbtn{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 11px;border-radius:10px;background:var(--tint);border:0;color:var(--ink);font-size:14px;font-weight:600;margin:0}.kbtn svg{width:17px;height:17px}.kbtn kbd{font:600 11px "Golos Text";background:var(--tint);border-radius:5px;padding:2px 6px}.sbtn.off .sw{display:none}.sbtn.off{opacity:.55}
 .logo+.kbtn{margin-left:14px}
 @media(max-width:899px){.logo+.kbtn,.sbtn,.stats .pill:first-child{display:none}.lbtn{margin-left:auto}.lbtn svg{display:none}.stats{margin-left:0}.wd{display:none}
- body.home .top{position:fixed;left:0;right:0;background:none;color:#fff;--ink:#fff;--mut:#c6cbf2;--tint:rgba(9,13,54,.55)}}
+ body.home .top{position:fixed;left:0;right:0}}
 /* nav */
 nav{background:var(--bg2);border:0;box-shadow:0 -1px 0 var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;padding-bottom:env(safe-area-inset-bottom)}
 nav a{color:var(--mut);transition:color .15s;position:relative}nav a.on{color:var(--ink)}nav a svg{width:24px;height:24px}
@@ -442,6 +444,67 @@ main{view-transition-name:main;padding-top:12px}
 #cmdk{position:fixed;inset:0;z-index:40;background:rgba(5,8,38,.7);display:grid;place-items:start center;padding:12vh 16px 16px}.ck{width:min(620px,100%);padding:10px;background:var(--bg2)}#ckq{width:100%;min-height:52px;border:0;background:transparent;font-size:18px;padding:0 12px;outline:none;border-bottom:1px solid var(--line)}#ckl{max-height:50vh;overflow:auto;padding:6px 0}#ckl button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;text-align:left;font-weight:500;min-height:46px;padding:0 12px;border-radius:10px}#ckl button span{color:var(--mut);font-size:13px}#ckl button.on{background:var(--tint)}.ckh{padding:6px 12px 2px}
 .shim{position:relative;overflow:hidden}.verdict.ok{background:#0c7f4b}.verdict.no{background:#b01b3a}.fx i{border-radius:1px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== v4: illustrated world — painted lands, one teacher, a picture for every word ===== */
+.ust{display:block;aspect-ratio:1;background:url(pics/ustod.webp) 0 0/300% 300% no-repeat;transform-origin:50% 100%;animation:idleb 6.200s step-end infinite,breathe 4.600s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,1.022)}}
+@keyframes idleb{0%,46%,49%,91%,94%,96.500%,100%{background-position:0 0}46.100%,91.100%,94.100%{background-position:50% 0}}
+.o-talk .ust{animation:talkb .84s step-end infinite,breathe 2.400s ease-in-out infinite}
+@keyframes talkb{0%{background-position:100% 0}14%{background-position:0 50%}30%{background-position:50% 50%}44%{background-position:100% 0}56%{background-position:0 0}66%{background-position:0 50%}84%{background-position:50% 50%}}
+.o-strict .ust{animation:none;background-position:100% 50%;transform:none}.o-strict{animation:nope .5s 2}.o-strict.o-talk .ust{animation:strictb .52s step-end infinite}@keyframes strictb{0%{background-position:0 100%}50%{background-position:100% 50%}74%{background-position:0 100%}88%{background-position:100% 50%}}
+.o-praise .ust{animation:none;background-position:50% 100%}.o-praise{animation:yes .45s 2}.o-praise.o-talk .ust{animation:praiseb .5s step-end infinite}@keyframes praiseb{0%{background-position:50% 100%}50%{background-position:0 50%}}
+.o-think .ust{animation:breathe 2.800s ease-in-out infinite;background-position:100% 100%}
+@media(prefers-reduced-motion:reduce){.ust{background-position:0 0}}
+.pic{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;user-select:none;-webkit-user-drag:none}
+/* painted land of the level behind the top of the screen */
+#v-lesson,#v-exam{position:relative;isolation:isolate}
+#v-lesson::before,#v-exam::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:-80px;height:390px;background:linear-gradient(180deg,rgba(9,13,54,.74),rgba(9,13,54,.30) 44%,transparent 62%),linear-gradient(0deg,var(--bg) 1%,transparent 34%),var(--land) center 66%/cover;pointer-events:none}
+body.hero:not(.scrolled) .top{background:none;color:#fff;--ink:#fff;--mut:#c6cbf2;--tint:rgba(9,13,54,.55)}
+body.hero .top{transition:background .2s}
+#v-lesson #l-title,#v-exam #x-title{color:#fff;text-shadow:0 1px 14px rgba(9,13,54,.5);font-size:28px;margin:2px 0 10px;max-width:18ch}
+#v-lesson .units .u{background:rgba(9,13,54,.62);color:#fff}#v-lesson .units .u.done{color:#7ff0b6}#v-lesson .units .u.on{background:#fff;color:#12164a}
+.orbcol{grid-template-columns:148px minmax(0,1fr);margin-top:8px}.orbcol #orb2{width:148px;height:138px;margin-left:-6px}.orbcol .ust{height:auto;width:148px}.orbcol label{background:rgba(9,13,54,.62);color:#fff;padding:0 12px;border-radius:12px;margin:0 0 16px!important}
+@media(min-width:900px){#v-lesson::before,#v-exam::before{left:0;right:0;top:0;height:330px;border-radius:26px}#v-lesson,#v-exam{padding:18px 18px 0}#v-lesson::before,#v-exam::before{background:linear-gradient(180deg,rgba(9,13,54,.66),transparent 60%),linear-gradient(0deg,var(--bg) 1%,transparent 40%),var(--land) center 62%/cover}body.hero:not(.scrolled) .top{background:var(--bg);color:light-dark(#12164a,#f6f4ff);--ink:light-dark(#12164a,#f6f4ff);--mut:light-dark(#555b8f,#adb4e6);--tint:light-dark(rgba(18,22,74,.055),rgba(190,200,255,.085))}}
+#v-exam .rules{background:var(--card);margin-top:112px}
+.lead .face{right:2px;top:-112px;width:150px;height:150px;overflow:hidden}.lead .face .ust{width:150px;height:auto}
+.lead .hk{padding-right:150px}
+.welart .face{width:min(400px,100vw);bottom:-2px}
+.tk{grid-template-columns:108px minmax(0,1fr)}.tk #orb3{width:108px;height:100px}.tk .ust{width:108px;height:auto}
+.authtop{grid-template-columns:minmax(0,1fr) 112px}.authtop .face{width:112px;height:104px}
+.mehead::before{height:150px;background:linear-gradient(0deg,var(--deep),transparent 46%),var(--land) center 58%/cover}.mehead{padding-top:152px}.avatar{top:84px}
+/* quick actions and practice with pictures */
+.quick a,.quick button{padding:0 0 12px;overflow:hidden;justify-content:flex-start;gap:8px;min-height:0}.quick .pic{height:96px;aspect-ratio:auto;object-fit:contain;background:#171e63}.quick span{padding:0 10px}
+.tile{padding:0 0 14px;min-height:0;gap:3px}.tile>.pic{height:128px;aspect-ratio:auto;object-fit:contain;background:#171e63;margin-bottom:8px}.tile>h3,.tile>.mut,.tile>.sc{padding-left:14px;padding-right:12px}.tile .sc{padding-top:6px}
+.tile[data-skill=mock]{background:#171e63;padding:18px 44% 18px 0;min-height:172px;justify-content:center}.tile[data-skill=mock]>.pic{position:absolute;right:-4px;top:0;width:46%;height:100%;margin:0;object-fit:cover}.tile[data-skill=mock]::after{right:auto;left:0;top:0;bottom:auto;width:100%;height:7px;background:var(--ikat) 0 30%/84px 124px}
+.tile:last-child:nth-child(even){display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:14px;padding:0 14px 0 0;align-items:center}.tile:last-child:nth-child(even)>.pic{grid-row:1/span 2;height:118px;margin:0}.tile:last-child:nth-child(even)>h3{align-self:end}.tile:last-child:nth-child(even)>h3,.tile:last-child:nth-child(even)>.mut{padding:0}.tile:last-child:nth-child(even)>.mut{align-self:start}.tile:last-child:nth-child(even)>.sc{display:none}
+/* talk: choose a scene by its picture */
+.scn{flex:none;width:124px;padding:0 0 10px;border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;font:700 14px/1.2 Geologica,sans-serif;letter-spacing:-.02em;color:var(--ink);min-height:0;position:relative}.scn .pic{height:112px;aspect-ratio:auto;margin-bottom:9px}.scn span{display:block;padding:0 11px}.scn.on{box-shadow:inset 0 0 0 3px var(--gold)}.scn.on .pic{clip-path:inset(3px 3px 0 3px round 15px 15px 0 0)}
+#scs.mini .scn{width:auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:14px}#scs.mini .scn .pic{width:38px;height:38px;border-radius:10px;margin:0;clip-path:none}#scs.mini .scn span{padding:0}
+/* words */
+.flash{min-height:330px;padding:36px 18px 22px}.flash .pic{position:absolute;left:0;right:0;top:0;height:266px;aspect-ratio:auto;object-fit:cover;object-position:50% 40%;background:#171e63;animation:popin .32s cubic-bezier(.2,1.300,.4,1)}.flash.back{justify-content:flex-end;padding-top:276px;min-height:430px}.flash.back .en{font-size:clamp(28px,8.500vw,42px)}.flash.back::before{z-index:1;height:9px}.flash.rest .pic{height:240px;object-fit:cover}.flash.rest{padding-top:252px}
+@keyframes popin{from{transform:scale(.94);opacity:0}}
+.wbtn{display:grid;grid-template-columns:54px 1fr 1fr;gap:8px;margin-top:12px}.wbtn button{min-height:56px;padding:0 8px;font-size:16px}.wbtn button:first-child{padding:0;display:grid;place-items:center}.wbtn svg{width:24px;height:24px}
+.tray{margin-top:12px}.trh{display:flex;justify-content:space-between;align-items:baseline}.trh b{font:800 19px Geologica,sans-serif;color:light-dark(#8a5a00,var(--gold));font-variant-numeric:tabular-nums}.trs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}.trs>span{aspect-ratio:1;border-radius:14px;background:var(--tint);overflow:hidden}.trs>span.on{animation:popin .35s cubic-bezier(.2,1.400,.4,1)}.tray p{margin:0 0 12px;font-size:14.500px}.gikat{display:block;width:100%;height:100%;min-height:44px;background:var(--ikat) center/90px 132px}
+/* memory games */
+#game{position:fixed;inset:0;z-index:26;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) max(16px,calc(50vw - 300px)) calc(14px + env(safe-area-inset-bottom))}
+.gtop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;flex:none}.gtop .x{min-height:44px;width:44px;padding:0;background:var(--tint);border-radius:14px;display:grid;place-items:center}.gtop .x svg{width:22px;height:22px}.gcombo{min-width:0;font:800 22px Geologica,sans-serif;color:light-dark(#8a5a00,var(--gold));letter-spacing:-.03em;transition:transform .2s cubic-bezier(.3,1.800,.5,1)}.gcombo.on{min-width:42px;transform:scale(1.080)}.weave.gb{height:18px}
+.gwho{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:end;margin-top:10px;flex:none;border-bottom:1px solid var(--line)}.gwho #gface{width:92px;height:84px;overflow:hidden}.gwho h2{font-size:27px;margin:0 0 14px}
+.gbody{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:14px 0 0;gap:12px;scrollbar-width:none}.gt{margin:0;font-size:18px;font-weight:600;color:var(--mut)}.gq{margin:0;color:var(--mut)}
+.gcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:26px;overflow:hidden;animation:cardin .38s cubic-bezier(.2,.9,.2,1)}@keyframes cardin{from{transform:translateX(46px) rotate(2deg);opacity:0}}.gcard .pic{flex:1 1 0;min-height:120px;aspect-ratio:auto;object-fit:cover;background:#171e63}.gcard .gikat{flex:1 1 0}.gcap{padding:16px 20px 20px}.gcap h3{font-size:clamp(32px,10vw,46px);letter-spacing:-.04em;margin:0 0 4px}.gex{margin:12px 0 0;font-size:17px}mark{background:none;color:light-dark(#8a5a00,var(--gold));font-weight:800;border-bottom:3px solid}
+.gfoot{display:grid;grid-template-columns:1fr 1.700fr;gap:10px;flex:none;margin-top:auto}.gfoot.two{grid-template-columns:1fr 1fr}.gfoot button{min-height:58px;font-size:18px}
+.gpics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.gpics button{grid-column:span 2;padding:0;min-height:0;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#171e63;color:#fff;position:relative;box-shadow:0 0 0 0 var(--gold);transition:transform .18s cubic-bezier(.3,1.500,.5,1),box-shadow .15s,opacity .3s}.gpics button:nth-child(n+4){grid-column:span 3;aspect-ratio:1.350}.gpics .pic{height:100%;object-fit:cover}.gtr{display:grid;place-items:center;height:100%;padding:8px;font-weight:700;line-height:1.2}.gpics .sel{box-shadow:0 0 0 4px var(--gold);transform:scale(.96)}.gpics.four button{grid-column:span 3;aspect-ratio:auto;display:flex;flex-direction:column;background:var(--card);color:var(--ink)}.gpics.four .pic,.gpics.four .gtr{height:clamp(92px,17vh,150px);object-fit:cover;background:#171e63;width:100%}.gl{padding:9px 10px 11px;font-size:15px;font-weight:600;line-height:1.2;width:100%}
+.gpics .ok{box-shadow:0 0 0 4px var(--leaf);opacity:.55;transform:none}.gpics.four .ok{opacity:1}.gpics .no,.gwords .no,.gkeys .no{animation:shake .32s}.gpics .no{box-shadow:0 0 0 4px var(--pom)}
+.gwords{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:auto;padding:4px 0}.gwords button{background:var(--card);color:var(--ink);font:700 18px Geologica,sans-serif;letter-spacing:-.02em;min-height:54px;padding:0 18px}.gwords .ok{background:color-mix(in srgb,var(--leaf) 24%,var(--card));color:var(--leaf)}.gwords .no{background:color-mix(in srgb,var(--pom) 26%,var(--card))}
+.ghear{align-self:center;width:112px;height:112px;border-radius:36px;background:var(--gem);color:#0a0e3a;display:grid;place-items:center;flex:none;transform:rotate(45deg);margin:18px 0 22px}.ghear svg{width:46px;height:46px;transform:rotate(-45deg)}.ghear:active{transform:rotate(45deg) scale(.95)}
+.gmini{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}.gmini .pic,.gmini .gtr{border-radius:20px;background:#171e63;color:#fff;aspect-ratio:1}.gmini .gt{font-size:23px;color:var(--ink);line-height:1.2}
+.gslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:auto 0}.gslots i{font:800 28px/1 Geologica,sans-serif;font-style:normal;width:36px;height:50px;border-radius:9px;background:var(--tint);display:grid;place-items:center}.gslots i.on{background:var(--gold);color:var(--goldink);animation:popin .2s}.gslots.ok i{background:var(--leaf);color:light-dark(#fff,#04240f)}
+.gkeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex:none}.gkeys button{width:52px;min-height:56px;padding:0;background:var(--card);color:var(--ink);font:700 24px Geologica,sans-serif;box-shadow:inset 0 -3px 0 var(--line)}.gkeys button:disabled{opacity:.18}
+.gask{flex:1 1 auto;display:grid;place-content:center}.gsent{font:700 clamp(25px,7.200vw,34px)/1.300 Geologica,sans-serif;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.gtime{height:12px;border-radius:5px;background:var(--tint);overflow:hidden;flex:none}.gtime i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}.gflip{flex:1 1 auto;display:grid;place-content:center;text-align:center;border-radius:26px;background:var(--card);padding:18px;gap:10px}.gflip h3{font-size:clamp(36px,12vw,56px);letter-spacing:-.04em;margin:0}.gflip .gt{font-size:24px;color:var(--ink)}.gflip.in{animation:cardin .22s cubic-bezier(.2,.9,.2,1)}.gflip.good{background:color-mix(in srgb,var(--leaf) 26%,var(--card))}.gflip.bad{background:color-mix(in srgb,var(--pom) 30%,var(--card))}
+.gwin{height:clamp(110px,20vh,190px);border-radius:24px;overflow:hidden;background:#171e63;flex:none}.gwin .pic{height:100%;object-fit:contain}.g-end h2{margin:4px 0 0;font-size:30px}.gsum{margin:0;color:var(--mut);font-weight:600}.gres{list-style:none;margin:0 0 8px;padding:0}.gres li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.gres .pic,.gres .gikat{width:48px;height:48px;border-radius:12px;min-height:0}.gres b{display:block;font:700 17px/1.2 Geologica,sans-serif}.gres small{color:var(--mut);font-size:14px}.gres em{font-style:normal;font-size:13.500px;font-weight:600;color:var(--leaf)}.gres .bad em{color:var(--pom)}
+/* level result: the land opens */
+.plland{margin:calc(-16px - env(safe-area-inset-top)) -18px 0;height:300px;position:relative;background:linear-gradient(0deg,var(--bg) 0,transparent 42%),var(--l) center 60%/cover;flex:none}.plland .gem{position:absolute;left:18px;bottom:8px;width:124px;height:124px;filter:drop-shadow(0 12px 22px rgba(9,13,54,.45));animation:up .6s .1s cubic-bezier(.2,1.400,.4,1) backwards}.plname{padding:4px 0 16px}.plname h2{font-size:38px;margin:0 0 4px}.plname p{margin:0;color:var(--mut)}
+#v-lesson .tj{background:color-mix(in srgb,var(--card) 58%,var(--bg))}#v-lesson .verd.no{background:color-mix(in srgb,var(--pom) 26%,var(--card))}
+@media(min-width:900px){#v-words{max-width:560px;margin-inline:auto;width:100%}}
 </style>
 
 <script src="three.min.js"></script>
@@ -538,7 +601,7 @@ const NATIVE=window.UstodNative||null;
 const INCLAUDE=!!(window.claude&&window.claude.use);
 const PLATFORM=NATIVE?'android':INCLAUDE?'claude':'web';
 const BACKEND='https://ohglwbggsjicpcjmtimr.supabase.co/functions/v1/ustod';
-const APPVER='3.0';
+const APPVER='3.1';
 const T=(tj,uz)=>S.lang==='uz'?uz:tj;
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('ustod-acc')||'null')}catch(e){}
 function setAcc(a){ACC=a;try{a?localStorage.setItem('ustod-acc',JSON.stringify(a)):localStorage.removeItem('ustod-acc')}catch(e){}}
@@ -589,15 +652,16 @@ async function afterAuth(d){setAcc({token:d.token,user:d.user});if(d.user&&d.use
  if(d.state&&(d.state.xp||0)>(S.xp||0))adoptState(d.state);else syncUp(true);renderStats();if(route==='me')renderMe()}
 /* phone status and navigation bars take the colour of the screen under them */
 function bars(){if(!NATIVE||!NATIVE.setBars)return;try{const px=c=>{const m=c.match(/[\d.]+/g).map(Number);return '#'+m.slice(0,3).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},bg=e=>px(getComputedStyle(e).backgroundColor),vis=i=>{const e=$(i);return e&&!e.classList.contains('hide')};
- let t=bg(document.body),b=bg(document.querySelector('nav'));if(vis('welcome'))t=b='#0c1145';else if(vis('place'))b=t;else if(route==='map'&&M3.on)t='#060a2c';
+ let t=bg(document.body),b=bg(document.querySelector('nav'));if(vis('welcome'))t=b='#0c1145';else if(vis('place'))b=t;else if(vis('game'))b=t;else if(route==='map'&&M3.on&&scrollY<200)t='#060a2c';else if(['lesson','exam'].includes(route)&&scrollY<150&&innerWidth<900)t=['#15395d','#1f3d50','#0c1048','#331a42','#43334f','#0c1230'][S.level];
  const lum=h=>hex(h).reduce((a,x,i)=>a+x*[.3,.59,.11][i],0)>140;NATIVE.setBars(t,b,lum(t),lum(b))}catch(e){}}
+let scd=false;addEventListener('scroll',()=>{const n=scrollY>(route==='map'?300:150);if(n!==scd||n!==document.body.classList.contains('scrolled')){scd=n;document.body.classList.toggle('scrolled',n);bars()}},{passive:true});
 document.addEventListener('click',()=>setTimeout(bars,120));addEventListener('hashchange',()=>setTimeout(bars,160));try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(bars,60))}catch(e){}[300,1800].forEach(t=>setTimeout(bars,t));
 async function bootAccount(){if(INCLAUDE)return;api('status').then(d=>{aiStat=d.ai||'none';AIV=!!d.voice;if(route==='talk')drawTLang()}).catch(()=>{});if(!ACC)return;try{const d=await api('me');if(d.error)return;if(d.user)setAcc({token:ACC.token,user:d.user});
  if(d.state&&(d.state.xp||0)>(S.xp||0))adoptState(d.state);else if((S.xp||0)>((d.state&&d.state.xp)||0))syncUp();if(route==='me')renderMe()}catch(e){}}
 
 const noAI='Устод (сунъӣ зеҳн) дар ин ҷо дастрас нест. Саҳифаро дар claude.ai кушо ва ба «Ask Claude» иҷозат деҳ.';
 function aiErr(e){const c=e&&e.code;return c==='rate_limited'?T('Каме интизор шав ва боз кӯшиш кун.','Biroz kut va yana urinib koʻr.'):c==='not_granted'?T('Иҷозати сунъӣ зеҳн дода нашуд.','Sunʼiy intellektga ruxsat berilmadi.'):c==='auth'?T('Барои Устод аввал ворид шав: «Ман» → «Ворид шудан».','Ustoz uchun avval kir: «Men» → «Kirish».'):c==='limit'?T('Лимити имрӯзаи Устод тамом шуд. Фардо боз биё!','Ustozning bugungi limiti tugadi. Ertaga yana kel!'):c==='no_key'?T('Сервер ҳоло калиди зеҳни сунъӣ надорад.','Serverda hali sunʼiy intellekt kaliti yoʻq.'):c==='bad_key'?T('Калиди зеҳни сунъӣ дар сервер нодуруст аст.','Serverdagi kalit notoʻgʻri.'):c==='offline'?T('Интернет нест. Луғат ва ҳилаҳои грамматика бе интернет ҳам кор мекунанд.','Internet yoʻq. Lugʻat va grammatika nayranglari internetsiz ham ishlaydi.'):T('Устод ҷавоб дода натавонист. Боз як бор кӯшиш кун.','Ustoz javob bera olmadi. Yana bir bor urinib koʻr.')}
-function setTalk(on){document.querySelectorAll('.orbbox').forEach(o=>o.classList.toggle('o-talk',on))}
+function setTalk(on){document.querySelectorAll('.orbbox').forEach(o=>{o.classList.toggle('o-talk',!!on);if(on)o.classList.remove('o-think')})}
 /* ---------- voices: English, Uzbek and Tajik everywhere ---------- */
 const TJL={'а':'a','б':'b','в':'v','г':'g','ғ':'gʻ','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','ӣ':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ӯ':'oʻ','ф':'f','х':'x','ҳ':'h','ч':'ch','ҷ':'j','ш':'sh','ъ':'ʼ','э':'e','ю':'yu','я':'ya','ь':'','ы':'i','ц':'ts','щ':'sh'};
 /* Tajik and Uzbek share almost every sound (қ ғ ҳ х ҷ ӯ), so an Uzbek voice reads respelled Tajik naturally */
@@ -723,30 +787,18 @@ const IKC={};function ikat(i,W,H,band){W=W||150;H=H||220;const key=i+'-'+W+(band
  for(let px=0;px<W;px++){slip=slip*.72+(rnd()-.5)*13;const j=slip+(rnd()-.5)*6,shade=.9+rnd()*.16;for(let py=0;py<H;py++){const u=Math.abs(((px/W*2)%1)-.5)*2,off=(px*2/W|0)%2?.5:0;const v=Math.abs((((py+j)/H+off)%1+1)%1-.5)*2;
    const a=Math.pow(u,1.5)*1.06+Math.pow(v,1.25);let k=a<.2?4:a<.36?0:a<.6?1:a<.72?2:a<.95?3:a<1.03?2:0;const q=(py*W+px)*4,C=pal[k];im.data[q]=C[0]*shade;im.data[q+1]=C[1]*shade;im.data[q+2]=C[2]*shade;im.data[q+3]=255}}
  x.putImageData(im,0,0);return IKC[key]='url('+c.toDataURL('image/png')+')'}
-let skinLv=-1;function skin(){if(skinLv===S.level)return;skinLv=S.level;const r=document.documentElement.style;r.setProperty('--gem',GEMS[S.level].c);r.setProperty('--gemd',GEMS[S.level].d);r.setProperty('--ikat',ikat(S.level));r.setProperty('--band',ikat(S.level,0,0,1))}
+let skinLv=-1;function skin(){if(skinLv===S.level)return;skinLv=S.level;const r=document.documentElement.style;r.setProperty('--gem',GEMS[S.level].c);r.setProperty('--gemd',GEMS[S.level].d);r.setProperty('--land','url(pics/l'+S.level+'.webp)');r.setProperty('--ikat',ikat(S.level));r.setProperty('--band',ikat(S.level,0,0,1))}
 /* the teacher: chust cap, silver beard, gold glasses, adras robe */
-const BOTEH='<path d="M0 9C-6 7-7-2-1-6c4-2.600 8 0 7 3.500-.6 2.300-3.600 2.400-3.800.3" fill="none" stroke="#fff" stroke-width="2.300" stroke-linecap="round"/><circle cx="-.6" cy="3.200" r="1.500" fill="#fff"/>';
-function orb(){return `<div class="orbbox o-idle"><svg class="ust" viewBox="0 0 200 200" aria-hidden="true">
- <g class="robe"><path d="M8 204c2-34 28-50 62-55h60c34 5 60 21 62 55z" fill="var(--gemd)"/><path d="M8 204c2-34 28-50 62-55l16 55zM192 204c-2-34-28-50-62-55l-16 55z" fill="var(--gem)"/><g fill="#f7efe0"><path d="M34 172l7 11-7 11-7-11zM166 172l7 11-7 11-7-11zM58 160l5 9-5 9-5-9zM142 160l5 9-5 9-5-9z"/></g><path d="M78 148l22 34 22-34z" fill="#fff"/><path d="M70 149l28 55M130 149l-28 55" stroke="#f2b632" stroke-width="5" fill="none"/></g>
- <g class="head"><path d="M84 132h32v22c-8 9-24 9-32 0z" fill="#b97a50"/><ellipse cx="53" cy="93" rx="8" ry="12" fill="#cf8e61"/><ellipse cx="147" cy="93" rx="8" ry="12" fill="#cf8e61"/>
-  <path d="M56 66h88v36c0 32-20 50-44 50s-44-18-44-50z" fill="#e3a677"/><path d="M56 66h88v10c-26-6-62-6-88 0z" fill="#b97a50" opacity=".55"/>
-  <path d="M55 92c1 11 6 17 14 16 9-1 17-8 31-8s22 7 31 8c8 1 13-5 14-16 5 42-14 78-45 78S50 134 55 92z" fill="#e6e7f5"/><path d="M62 118c4 26 18 44 38 46-14-10-20-26-20-42zM138 118c-4 26-18 44-38 46 14-10 20-26 20-42z" fill="#cfd2ea"/>
-  <g class="mouth"><ellipse cx="100" cy="125" rx="11" ry="6" fill="#6d1f2c"/></g><path class="smile" d="M89 122q11 10 22 0" fill="none" stroke="#6d1f2c" stroke-width="3.500" stroke-linecap="round"/><path class="flat" d="M90 125h20" stroke="#6d1f2c" stroke-width="3.500" stroke-linecap="round"/>
-  <path d="M71 118c6-12 20-13 29-6 9-7 23-6 29 6-10 3-21 5-29-2-8 7-19 5-29 2z" fill="#fff"/><path d="M95 84c-3 11-8 18-3 21 4 2 12 2 16 0 5-3 0-10-3-21z" fill="#cf8e61"/>
-  <g class="eyes"><circle cx="80" cy="88" r="4.600" fill="#1a1433"/><circle cx="120" cy="88" r="4.600" fill="#1a1433"/><circle cx="81.600" cy="86.400" r="1.400" fill="#fff"/><circle cx="121.600" cy="86.400" r="1.400" fill="#fff"/></g><g class="happy" fill="none" stroke="#1a1433" stroke-width="3.500" stroke-linecap="round"><path d="M74 90q6-7 12 0M114 90q6-7 12 0"/></g>
-  <g fill="rgba(255,255,255,.14)" stroke="#f2b632" stroke-width="3"><circle cx="80" cy="88" r="14.500"/><circle cx="120" cy="88" r="14.500"/><path d="M94.500 86q5.500-4 11 0M65.500 86l-10-3M134.500 86l10-3" fill="none"/></g>
-  <path class="br bl" d="M66 71c7-6 17-6 25-1" fill="none" stroke="#dfe1f2" stroke-width="7" stroke-linecap="round"/><path class="br bR" d="M134 71c-7-6-17-6-25-1" fill="none" stroke="#dfe1f2" stroke-width="7" stroke-linecap="round"/>
-  <path d="M50 64l9-37c14-13 68-13 82 0l9 37c-26-10-74-10-100 0z" fill="#12143a"/><path d="M100 17v40" stroke="#2b2f6b" stroke-width="2"/><path d="M50 64c26-10 74-10 100 0l-1.500-8c-26-9-71-9-97 0z" fill="#fff"/><path d="M54 59q5-7 10-2.500 5-6 10-3 5-5 10-2.600 5-5 10-1.500 6-4 12 0 5-3.500 10 1.500 5-2.400 10 2.600 5-3 10 3 5-4.500 10 2.500" fill="none" stroke="#12143a" stroke-width="2"/>
-  <g transform="translate(75 39)">${BOTEH}</g><g transform="translate(126 39) scale(-1 1)">${BOTEH}</g></g></svg></div>`}
+function orb(){return '<div class="orbbox o-idle"><div class="ust" role="img" aria-hidden="true"></div></div>'}
 function drawOrbs(){}
-function mood(m){if(m==='strict'){sfx('no');buzz(90)}else if(m==='praise'){sfx('ok');buzz(20)}document.querySelectorAll('.orbbox').forEach(o=>{o.classList.remove('o-strict','o-praise');if(m==='strict')o.classList.add('o-strict');if(m==='praise')o.classList.add('o-praise')})}
+function mood(m){if(m==='strict'){sfx('no');buzz(90)}else if(m==='praise'){sfx('ok');buzz(20)}document.querySelectorAll('.orbbox').forEach(o=>{o.classList.remove('o-strict','o-praise','o-think');if(m==='think')o.classList.add('o-think');if(m==='strict')o.classList.add('o-strict');if(m==='praise')o.classList.add('o-praise')})}
 
 /* ---------- routing ---------- */
 const VIEWS=['map','lesson','talk','skills','run','exam','words','progress','plan','me'];
 let route='map';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function go(r){if(document.startViewTransition&&!RM&&r!==route&&document.visibilityState==='visible'){try{document.startViewTransition(()=>goNow(r));return}catch(e){}}goNow(r)}
-function goNow(r){if(!VIEWS.includes(r))r='map';if(r==='run'&&!RUN)r='skills';if(route!==r)hush();route=r;document.body.classList.toggle('home',r==='map');skin();VIEWS.forEach(v=>$('v-'+v).classList.toggle('hide',v!==r));const navr=r==='run'?(RUN&&RUN.exam?'exam':'skills'):(innerWidth<900&&['exam','words','progress','plan'].includes(r))?'me':r;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navr));
+function goNow(r){if(!VIEWS.includes(r))r='map';if(r==='run'&&!RUN)r='skills';if(route!==r)hush();route=r;document.body.classList.toggle('home',r==='map');document.body.classList.toggle('hero',['map','lesson','exam'].includes(r));document.body.classList.remove('scrolled');skin();VIEWS.forEach(v=>$('v-'+v).classList.toggle('hide',v!==r));const navr=r==='run'?(RUN&&RUN.exam?'exam':'skills'):(innerWidth<900&&['exam','words','progress','plan'].includes(r))?'me':r;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navr));
  if(r==='map')renderMap();if(r==='lesson')renderLesson();if(r==='skills')renderTiles();if(r==='exam')renderExam();if(r==='words')showCard();if(r==='talk')renderTalk();if(r==='progress')renderProgress();if(r==='plan')renderPlan();if(r==='me')renderMe();window.scrollTo(0,0)}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -772,7 +824,7 @@ function renderMap(){renderStats();if(map3dInit()){$('mapwrap').classList.add('m
  $('co-t').innerHTML=fresh0?esc(T('Сатҳи ту кадом аст?','Darajang qanday?')):p>=8?esc(T('Вақти имтиҳон','Imtihon vaqti')):'<span class="notr">'+esc(u[0])+'</span>';
  $('co-w').style.setProperty('--p',p/8);$('co-w').setAttribute('aria-label',p+'/8');
  const bt=$('co-b');bt.textContent=fresh0?T('Сатҳамро муайян кун','Darajamni aniqla'):p>=8?T('Ба имтиҳон','Imtihonga'):TM.length?T('Дарсро давом деҳ','Darsni davom ettir'):T('Дарсро сар кун','Darsni boshla');if(fresh0){bt.dataset.act='place';delete bt.dataset.go}else{delete bt.dataset.act;bt.dataset.go=p>=8?'exam':'lesson'}
- const h=new Date().getHours(),msg=late?T('Вазифаи хонагиро иҷро накардӣ! Аввал онро супор.','Uy vazifasini bajarmading! Avval uni topshir.'):fresh0?T('Салом! Ман Устоди ту. Чанд савол медиҳам ва медонам, аз куҷо сар кунем.','Salom! Men Ustozingman. Bir necha savol beraman va qayerdan boshlashni bilaman.'):p>=8?T('Ман сахт месанҷам. Тайёр шав.','Men qattiq tekshiraman. Tayyorlan.'):h<11?T('Субҳ ба хайр! Бе баҳона, рафтем.','Xayrli tong! Bahonasiz, ketdik.'):h>=19?T('Шом ба хайр! Пеш аз хоб як дарс.','Xayrli kech! Uxlashdan oldin bitta dars.'):T('Бе баҳона, рафтем!','Bahonasiz, ketdik!');
+ const h=new Date().getHours(),msg=late?T('Вазифаи хонагиро иҷро накардӣ! Аввал онро супор.','Uy vazifasini bajarmading! Avval uni topshir.'):fresh0?T('Салом! Ман Устоди ту. Чанд савол медиҳам ва медонам, аз куҷо сар кунем.','Salom! Men Ustozingman. Bir necha savol beraman va qayerdan boshlashni bilaman.'):p>=8?T('Ман сахт месанҷам. Тайёр шав.','Men qattiq tekshiraman. Tayyorlan.'):h<4?T('Шаб дер шуд. Як дарс ва хоб!','Kech boʻldi. Bitta dars va uyqu!'):h<11?T('Субҳ ба хайр! Бе баҳона, рафтем.','Xayrli tong! Bahonasiz, ketdik.'):h>=19?T('Шом ба хайр! Пеш аз хоб як дарс.','Xayrli kech! Uxlashdan oldin bitta dars.'):T('Бе баҳона, рафтем!','Bahonasiz, ketdik!');
  typeSay($('co-say'),msg);if(late)document.querySelectorAll('#orb1 .orbbox').forEach(o=>o.classList.add('o-strict'));
  const td=$('today'),pday=S.plan&&S.plan.days.find(x=>x.d===today());
  if(pday){const left=daysBetween(today(),S.plan.date);td.classList.remove('hide');td.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Нақшаи имрӯз</h3><span class="mut">То имтиҳон ${left} рӯз</span></div><div class="items" style="margin-top:10px">${pday.items.map((it,j)=>`<button class="item${itemDone(pday.d,it.k)?' ok':''}" data-pi="${j}">${itemDone(pday.d,it.k)?'✓ ':''}${esc(it.t)}</button>`).join('')}</div>`}else td.classList.add('hide');
@@ -781,7 +833,7 @@ function renderMap(){renderStats();if(map3dInit()){$('mapwrap').classList.add('m
  const dow=(new Date().getDay()+6)%7,names=S.lang==='uz'?['Du','Se','Ch','Pa','Ju','Sh','Ya']:['Дш','Сш','Чш','Пш','Ҷм','Шн','Яш'];
  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
  $('mini').innerHTML=`<div class="card"><div class="wkh"><h3>${T('Ин ҳафта','Bu hafta')}</h3><span class="mut">${liveStreak()} ${T('рӯз пай дар пай','kun ketma-ket')}</span></div><div class="week">${names.map((n,k)=>{const on=act.has(addDays(today(),k-dow));return `<div class="${on?'on':''}${k===dow?' now':''}" style="--k:${k}"><i></i><span>${n}</span></div>`}).join('')}</div></div>
- <div class="quick"><a href="#talk">${ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>')}${T('Бо ман гап зан','Men bilan gaplash')}</a><a href="#words">${ic('<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/>')}${T('10 калима','10 ta soʻz')}</a><button data-act="place">${ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}${T('Санҷиши сатҳ','Daraja testi')}</button></div>`}
+ <div class="quick"><a href="#talk">${pic('s-free')}<span>${T('Бо ман гап зан','Men bilan gaplash')}</span></a><a href="#words">${pic('k-vocab')}<span>${T('Калимаҳо','Soʻzlar')}</span></a><button data-act="place">${pic('k-tricks')}<span>${T('Санҷиши сатҳ','Daraja testi')}</span></button></div>`}
 
 /* ---------- placement ---------- */
 /* ---------- placement: adaptive, 60-question bank, mistakes explained ---------- */
@@ -1107,7 +1159,7 @@ function plAnswer(j){if(!pl||pl.lock||pl.done)return;const q=pl.qs[pl.k],o=q.o[j
 const plQ=(q,fill)=>esc(q).replace(/_{2,}/,fill?`<mark>${esc(fill)}</mark>`:'<i class="gap"></i>');
 function drawPlace(){const b=$('pl-body');if(!pl)return;
  if(pl.done){const lv=pl.res,miss=pl.log.filter(x=>!x.ok),n=pl.log.length,okc=n-miss.length;
-  b.innerHTML=`<div class="plres" style="--gem:${GEMS[lv].c}">${gemSVG(lv)}<div><span class="mut">${T('Сатҳи ту','Sening darajang')}</span><h2>${esc(LV[lv].n)}</h2><p>${esc(LV[lv].c)}, ${T('санги '+GEMS[lv].tj,GEMS[lv].uz+' toshi')}<br>${T(okc+' ҷавоби дуруст аз '+n,n+' tadan '+okc+' tasi toʻgʻri')}</p></div></div>
+  b.innerHTML=`<div class="plland" style="--l:url(pics/l${lv}.webp)">${gemSVG(lv)}</div><div class="plname"><h2>${esc(LV[lv].n)}</h2><p>${esc(LV[lv].c)}, ${T('санги '+GEMS[lv].tj,GEMS[lv].uz+' toshi')}<br>${T(okc+' ҷавоби дуруст аз '+n,n+' tadan '+okc+' tasi toʻgʻri')}</p></div>
   <button class="b1 wide" data-act="plok" data-lv="${lv}">${T('Аз ҳамин сатҳ сар мекунем','Shu darajadan boshlaymiz')}</button>
   ${miss.length?`<h3 class="plh">${T('Хатоҳои ту','Xatolaring')}: ${miss.length}</h3><ol class="plmiss">${miss.map(m=>`<li><p class="q">${plQ(m.q,m.right)}</p><p class="you">${T('Ту гуфтӣ','Sen aytding')}: <s>${esc(m.you)}</s>${/_{2,}/.test(m.q)?'':` · <b>${esc(m.right)}</b>`}</p><p class="mut">${esc(S.lang==='uz'?m.why[1]:m.why[0])}</p></li>`).join('')}</ol>`:`<p class="plperfect">${T('Ягон хато нест. Офарин!','Birorta ham xato yoʻq. Ofarin!')}</p>`}
   <button class="b2 wide" data-act="plagain">${T('Аз нав санҷидан бо саволҳои нав','Yangi savollar bilan qayta sinash')}</button>`;b.scrollTop=0;return}
@@ -1145,7 +1197,7 @@ function renderLesson(){renderStats();const u=UNITS[S.level][lessonUnit()];$('l-
  else if(TM.length&&TM[TM.length-1].r==='s')h+='<button class="b2" data-act="tretry" style="margin-top:10px">Боз кӯшиш кун</button>';
  b.innerHTML=h;renderLog()}
 function renderLog(){$('l-log').innerHTML=TM.map(m=>m.r==='t'?`<p><b>Устод:</b> ${esc(m.v.say)}${m.v.task&&m.v.task.prompt?' — '+esc(m.v.task.prompt):''}</p>`:`<p class="mut"><b>Ту:</b> ${esc(m.t)}</p>`).join('')||'<p class="mut">Ҳоло холӣ.</p>'}
-async function tTurn(){if(!SAMPLE){toast(noAI);return}tBusy=true;renderLesson();
+async function tTurn(){if(!SAMPLE){toast(noAI);return}tBusy=true;renderLesson();mood('think');
  try{const v=await ask(tInput());if(typeof v.say!=='string')v.say=String(v.say||'');TM.push({r:'t',v});mood(v.mood);
   if(v.mood==='praise')gain(3);
   if($('voice').checked){const ex=v.explain_tj||(v.verdict&&v.verdict.why_tj)||'';const vd=v.verdict&&v.verdict.why_tj&&v.verdict.why_tj!==ex?v.verdict.why_tj:'';sayLines([{text:v.say,lang:'en'},{text:[ex,vd].filter(Boolean).join(' '),lang:S.lang==='uz'?'uz':'tj'}])}
@@ -1166,7 +1218,7 @@ async function hwSend(){const txt=($('hwtext').value||'').trim();if(wcount(txt)<
  }catch(e){$('hwmsg').textContent='';toast(e&&e.code==='none'?noAI:aiErr(e))}hwBusy=false}
 
 /* ---------- skills ---------- */
-function renderTiles(){renderStats();$('tiles').innerHTML=SKILLS.map(s=>{const v=S.skill[s.k];return `<button class="tile" data-skill="${s.k}"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.i}</svg></span><h3>${esc(s.t)}</h3><span class="mut">${esc(s.d)}</span><span class="sc">${v!=null?v+'/10'+(ielts()&&EXAMP.includes(s.k)?' · band '+band(v):''):''}</span></button>`}).join('')}
+function renderTiles(){renderStats();$('tiles').innerHTML=SKILLS.map(s=>{const v=S.skill[s.k];return `<button class="tile" data-skill="${s.k}">${pic('k-'+s.k)}<h3>${esc(s.t)}</h3><span class="mut">${esc(s.d)}</span><span class="sc">${v!=null?v+'/10'+(ielts()&&EXAMP.includes(s.k)?' · band '+band(v):''):''}</span></button>`}).join('')}
 
 /* ---------- runner ---------- */
 let RUN=null;
@@ -1285,7 +1337,7 @@ const SCEN=[
 const DAILY=['Tell me about your family.','Describe your hometown.','What did you do last weekend?','What is your favourite film and why?','Who inspires you, and why?','What will you do after your exam?','If you won a million dollars, what would you do?','Describe your best friend.','What is your favourite food, and how is it cooked?','Tell me about a journey you remember.','What do you do in your free time?','What was your best day at school?','What job would you like to have in ten years?','Which country would you like to visit, and why?','Talk about a book you have read.','Which season of the year do you like most?','How has your life changed in the last five years?','What are the good and bad sides of social media?','Describe a wedding or a holiday in your country.','What do you usually do in the morning?','Tell me about a mistake you learned from.','What would you do if you were the president for a day?','Describe the house you live in.','What sports do you like to watch or play?','What is the most interesting place in Tajikistan?','How do you prepare for an exam?','What kind of music do you like?','Tell me about your best teacher.','What have you learned this month?','What are your dreams for the future?'];
 let sc='friend',TK=[],kBusy=false;
 const dayIdx=()=>{roll();return Math.max(0,daysBetween(S.start,today()))%30};
-function renderTalk(){if(!$('orb3').firstChild)$('orb3').innerHTML=orb();$('scs').innerHTML=SCEN.map(x=>`<button class="chip${x.id===sc?' on':''}" data-sc="${x.id}">${esc(x.tj)}</button>`).join('');drawTalk()}
+function renderTalk(){if(!$('orb3').firstChild)$('orb3').innerHTML=orb();$('scs').innerHTML=SCEN.map(x=>`<button class="scn${x.id===sc?' on':''}" data-sc="${x.id}">${pic('s-'+x.id)}<span>${esc(x.tj)}</span></button>`).join('');drawTalk()}
 const SPKN=()=>S.speak==='uz'?'Uzbek':S.speak==='tj'?'Tajik':'English';
 const SPKW=()=>S.speak==='uz'?'Uzbek written in Latin script (oʻ, gʻ, sh, ch)':S.speak==='tj'?'Tajik written in Cyrillic script':'English';
 function kPrompt(){const s=SCEN.find(x=>x.id===sc)||SCEN[1],lv=LV[S.level];
@@ -1294,12 +1346,12 @@ function kPrompt(){const s=SCEN.find(x=>x.id===sc)||SCEN[1],lv=LV[S.level];
  return 'You are an English conversation partner inside "Ustod", an app for '+NAT()+'-speaking learners of English (level: '+lv.n+', '+lv.c+'). You play '+s.role+'. Situation: '+s.en+(s.id==='daily'?'"'+DAILY[dayIdx()]+'" Ask it first, then natural follow-up questions.':'')+'\nSpeak natural English for this level: at most 3 short sentences, then one question so the learner keeps talking. Stay in character. Never use '+NAT()+' in "reply" (unless the learner asks you to switch language, see below). If the learner writes or speaks in '+NAT()+' (or mixes it in) because they do not know the English words, do not scold: put their words in "fix.wrong", the natural English way to say it in "fix.right", a short helpful note in "fix.why_tj", and continue the conversation in English.\nAfter every learner message, find the ONE most important grammar or vocabulary mistake. If there is one, fill "fix" with the learner\'s wrong words, the corrected words, and a very short, simple explanation in '+LANGW()+' (1-2 sentences, like a kind teacher). If there is no real mistake, "fix" is null. Ignore punctuation and capital letters.\n'+SW+'\n"words": 0-2 useful words or phrases from your reply with translations in '+LANGW()+'.\nAnswer with only one JSON object: {"reply": "...", "fix": {"wrong": "...", "right": "...", "why_tj": "..."} or null, "words": [{"en": "...", "tj": "..."}], "switch": null}.'}
 function drawTLang(){const b=$('tlang');if(!b)return;const nat=S.lang==='uz'?'uz':'tj';b.innerHTML='<div class="seg" role="group">'+[['en','English'],['tj','Тоҷикӣ'],['uz','Oʻzbekcha']].map(([k,n])=>`<button class="${S.speak===k?'on':''}" data-speak="${k}" aria-pressed="${S.speak===k}"><span class="notr">${n}</span></button>`).join('')+'</div><div class="tlh">'+(S.speak!=='en'?T('Гапи озод: дар бораи ҳар чиз пурс. Барои машқи англисӣ «English»-ро пахш кун.','Erkin suhbat: istagan narsang haqida soʻra. Ingliz tili mashqi uchun «English»ni bos.'):recOK()?T('Англисӣ, тоҷикӣ ё ӯзбекӣ гап зан: ӯ ҳар серо мефаҳмад.','Inglizcha, tojikcha yoki oʻzbekcha gapir: u uchalasini ham tushunadi.'):`${T('Микрофон гӯш мекунад','Mikrofon tinglaydi')}: <button class="micl" data-act="micl"><span class="notr">${micMode?(nat==='uz'?'Oʻzbekcha':'Тоҷикӣ'):'English'}</span></button>`)+'</div>';
  const m=$('tmsg');if(m)m.placeholder=S.speak==='uz'?'Oʻzbekcha yoz…':S.speak==='tj'?'Бо тоҷикӣ навис…':T('Бо англисӣ навис…','Inglizcha yoz…');const lv=$('tlive');if(lv)lv.checked=live()}
-function drawTalk(wait){drawTLang();const L0=$('tlog');
+function drawTalk(wait){drawTLang();$('scs').classList.toggle('mini',!!(TK.length||wait));const L0=$('tlog');
  if(!TK.length&&!wait){L0.innerHTML='<div class="card mut">Вазъиятро аз боло интихоб кун. Ҳамсӯҳбат аввал худаш салом медиҳад ва савол медиҳад, ту бо овоз ё навишта ҷавоб медиҳӣ.</div>';return}
  let h=TK.map((m,i)=>m.r==='ai'?`<div class="m e"${m.lang&&m.lang!=='en'?' lang="'+(m.lang==='tj'?'tg':m.lang)+'"':''}><span class="notr">${esc(m.t)}</span><div class="row" style="margin-top:6px"><button class="sayb" data-ksay="${i}">Гӯш кун</button></div>${m.words&&m.words.length?`<div class="wrd">${m.words.map((w,k)=>`<button data-kadd="${i}:${k}">+ ${esc(w.en)} — ${esc(w.tj)}</button>`).join('')}</div>`:''}</div>`:`<div class="m s"><span class="notr">${esc(m.t)}</span></div>${m.fix?`<div class="fix notr"><s>${esc(m.fix.wrong)}</s> → <b>${esc(m.fix.right)}</b><br>${esc(m.fix.why)}</div>`:''}`).join('');
  if(wait)h+='<div class="m e mut">Менависам…</div>';else if(TK.length&&TK[TK.length-1].r==='me')h+='<button class="b2" data-act="kretry" style="align-self:flex-start">Боз кӯшиш кун</button>';
  L0.innerHTML=h;const last=L0.lastElementChild;if(last)last.scrollIntoView({block:'nearest'})}
-async function kTurn(){if(!SAMPLE){toast(noAI);drawTalk();return}kBusy=true;drawTalk(true);
+async function kTurn(){if(!SAMPLE){toast(noAI);drawTalk();return}kBusy=true;drawTalk(true);mood('think');
  const a=[{role:'user',content:kPrompt()+'\n\n'+(S.speak==='en'?'Start now: greet the learner in character and ask your first question.':'Start now: greet the learner warmly in '+SPKN()+' and ask how they are.')+' JSON only.'}];TK.forEach(m=>a.push(m.r==='ai'?{role:'assistant',content:m.t}:{role:'user',content:'Learner: '+m.t+'\n\n(Reply with the JSON object described in the first message, and nothing else.)'}));
  try{const v=await ask(a,S.speak==='tj'?'complex':'default');const last=TK[TK.length-1];if(last&&last.r==='me'&&v.fix&&v.fix.right)last.fix={wrong:String(v.fix.wrong||''),right:String(v.fix.right),why:String(v.fix.why_tj||'')};
   if(['en','uz','tj'].includes(v.switch)&&v.switch!==S.speak)setSpeak(v.switch,true);
@@ -1363,10 +1415,60 @@ function renderExam(){renderStats();const lv=L(),p=S.prog[S.level]||0,e=S.exam[S
 let queue=[],cur=null,flipped=false;
 const deck=()=>WORDS.map(w=>S.lang==='uz'&&WUZ[w[0]]?[w[0],WUZ[w[0]],w[2]]:w).concat(S.custom.map(c=>[c.en,c.tj,c.ex||'']));
 function buildQueue(){const t=today();queue=deck().filter(w=>{const s=S.words[w[0]];return !s||!s.due||s.due<=t}).slice(0,20)}
-function showCard(){if(!queue.length)buildQueue();cur=queue[0]||null;flipped=false;drawCard();drawBoxes()}
-function drawCard(){const f=$('fc');if(!cur){f.innerHTML='<span class="en">Офарин!</span><span class="mut">Калимаҳои имрӯз тамом шуданд. Фардо боз биё.</span>';return}f.innerHTML=`<span class="en">${esc(cur[0])}</span>`+(flipped?`<span class="tj">${esc(cur[1])}</span><span class="mut">${esc(cur[2])}</span>`:'<span class="mut">Пахш кун, то тарҷумаро бинӣ</span>')}
+function showCard(){if(!queue.length)buildQueue();cur=queue[0]||null;flipped=false;drawCard();drawBoxes();drawTray()}
+function drawCard(){const f=$('fc');f.classList.toggle('back',!!(cur&&flipped));f.classList.toggle('rest',!cur);if(!cur){f.innerHTML=pic('rest')+'<span class="en">Офарин!</span><span class="mut">Калимаҳои имрӯз тамом шуданд. Фардо боз биё.</span>';return}f.innerHTML=(flipped&&PICS.has(cur[0])?pic(cur[0]):'')+`<span class="en notr">${esc(cur[0])}</span>`+(flipped?`<span class="tj">${esc(cur[1])}</span><span class="mut notr">${hl(cur)}</span>`:'<span class="mut">Пахш кун, то тарҷумаро бинӣ</span>')}
 function drawBoxes(){const c=[0,0,0,0,0,0];deck().forEach(w=>{const s=S.words[w[0]];c[s?s.b:0]++});$('boxes').innerHTML=['Нав','1','2','3','4','5'].map((l,i)=>`<div><b>${c[i]}</b>${i?'Қуттӣ '+l:l}</div>`).join('')}
-function answer(k){if(!cur)return;const s=S.words[cur[0]]||{b:0,due:''};if(k){s.b=Math.min(s.b+1,5);s.due=addDays(today(),[0,1,2,4,7,14][s.b]);S.words[cur[0]]=s;if(!S.wlog)S.wlog={};S.wlog[today()]=(S.wlog[today()]||0)+1;gain(1,'words')}else{s.b=0;s.due=today();S.words[cur[0]]=s;queue.push(cur);save()}queue.shift();showCard()}
+function answer(k){if(!cur)return;const s=S.words[cur[0]]||{b:0,due:''};if(k){if(S.hard)S.hard=S.hard.filter(x=>x!==cur[0]);s.b=Math.min(s.b+1,5);s.due=addDays(today(),[0,1,2,4,7,14][s.b]);S.words[cur[0]]=s;if(!S.wlog)S.wlog={};S.wlog[today()]=(S.wlog[today()]||0)+1;gain(1,'words')}else{s.b=0;s.due=today();S.words[cur[0]]=s;const had=hardList().length;addHard(cur[0]);queue.push(cur);save();if(had<HARDN&&S.hard.length===HARDN)setTimeout(()=>{if(route==='words'&&!G)openGame()},900)}queue.shift();showCard()}
+
+/* ---------- pictures for words, topics and lands ---------- */
+const PICS=new Set(WORDS.map(w=>w[0]));
+const pic=(n,cls)=>`<img class="${cls||'pic'}" src="pics/${n}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;
+const land=()=>`url(pics/l${S.level}.webp)`;
+/* ---------- five hard words: a chain of games until they stay in memory ---------- */
+let G=null;const HARDN=5,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function hardList(){if(!Array.isArray(S.hard)){S.hard=Object.keys(S.words||{}).filter(k=>S.words[k]&&S.words[k].b===0)}const d=new Set(deck().map(w=>w[0]));return S.hard=S.hard.filter(k=>d.has(k))}
+function addHard(w){const h=hardList();if(!h.includes(w))h.push(w)}
+function gamePick(){const D=deck(),by=new Map(D.map(w=>[w[0],w])),h=hardList().slice(0,HARDN),rest=shuf(D.filter(w=>!h.includes(w[0])&&(!S.words[w[0]]||S.words[w[0]].b<=1)).map(w=>w[0]));return h.concat(rest).concat(shuf(D.map(w=>w[0]).filter(x=>!h.includes(x)&&!rest.includes(x)))).slice(0,HARDN).map(k=>by.get(k))}
+function gapOf(w){const ex=String(w[2]||''),b=w[0].toLowerCase(),st=b.length>5?b.slice(0,b.length-2):b.slice(0,Math.max(3,b.length-1));const m=(ex.match(/[A-Za-z-]+/g)||[]).find(t=>t.toLowerCase().startsWith(st));return m?{q:ex.replace(m,'_____'),a:m}:null}
+const face=w=>PICS.has(w[0])?pic(w[0]):`<span class="gtr">${esc(w[1])}</span>`;
+function openGame(){const ws=gamePick();if(ws.length<2)return;
+ const gaps=ws.filter(gapOf),R=[{k:'meet',q:ws}];R.push({k:'match',q:[0]});R.push({k:'hear',q:shuf(ws)});R.push({k:'build',q:shuf(ws)});if(gaps.length)R.push({k:'gap',q:shuf(gaps)});R.push({k:'speed',q:[0]});
+ G={ws,R,r:0,i:0,combo:0,best:0,m:new Map(ws.map(w=>[w[0],{ok:0,no:0}])),t0:Date.now(),busy:false,xp:0};G.total=R.reduce((a,x)=>a+(x.k==='match'?ws.length:x.k==='speed'?4:x.q.length),0);G.done=0;
+ hush();$('game').classList.remove('hide');if(!$('gface').firstChild)$('gface').innerHTML=orb();drawGame();bars()}
+function closeGame(){if(G&&G.timer)clearInterval(G.timer);G=null;hush();$('game').classList.add('hide');bars();if(route==='words')showCard();if(route==='map')renderMap()}
+const GT=()=>({meet:T('Шинос шав','Tanish'),match:T('Ҷуфташро ёб','Juftini top'),hear:T('Гӯш кун ва ёб','Eshit va top'),build:T('Калимаро бофта деҳ','Soʻzni toʻqi'),gap:T('Ҷумларо пур кун','Gapni toʻldir'),speed:T('Бо суръат','Tezlikda')});
+function gHead(){const c=$('gbar');c.style.setProperty('--p',Math.max(.03,G.done/G.total));$('gtitle').textContent=GT()[G.R[G.r].k];const x=$('gcombo');x.textContent=G.combo>1?'×'+G.combo:'';x.classList.toggle('on',G.combo>1)}
+function gOk(w,el){const m=G.m.get(w[0]);m.ok++;G.combo++;G.best=Math.max(G.best,G.combo);G.done++;if(AC)tone(520*Math.pow(1.0595,Math.min(G.combo,12)),0,.14),tone(780*Math.pow(1.0595,Math.min(G.combo,12)),.07,.2);if(el)el.classList.add('ok');mood(G.combo>=4?'praise':'');gHead();if(navigator.vibrate&&NATIVE)navigator.vibrate(12)}
+function gNo(w,el){const m=G.m.get(w[0]);m.no++;G.combo=0;sfx('no');if(el)el.classList.add('no');mood('strict');gHead();if(navigator.vibrate&&NATIVE)navigator.vibrate([30,40,30])}
+function gNext(ms){if(!G)return;G.busy=true;const g=G;setTimeout(()=>{if(G!==g)return;G.busy=false;mood('');const R=G.R[G.r];G.i++;if(G.i>=R.q.length){G.r++;G.i=0;if(G.r>=G.R.length){gameEnd();return}}drawGame()},ms||750)}
+function drawGame(){if(!G)return;gHead();const R=G.R[G.r],b=$('gbody'),w=R.q[G.i];b.className='gbody g-'+R.k;b.scrollTop=0;
+ if(R.k==='meet'){b.innerHTML=`<div class="gcard">${PICS.has(w[0])?pic(w[0]):`<span class="gikat"></span>`}<div class="gcap"><h3 class="notr">${esc(w[0])}</h3><p class="gt">${esc(w[1])}</p>${w[2]?`<p class="gex notr">${hl(w)}</p>`:''}</div></div><div class="gfoot"><button class="b2" data-act="gsay">${T('Гӯш кун','Tingla')}</button><button class="b1" data-act="gnext">${G.i<R.q.length-1?T('Навбатӣ','Keyingisi'):T('Ба бозӣ!','Oʻyinga!')}</button></div>`;G.cur=w;say(w[0]);return}
+ if(R.k==='match'){const L=shuf(G.ws),Q=shuf(G.ws);G.pickP=null;b.innerHTML=`<p class="gq">${T('Аввал расм, баъд калимаашро пахш кун.','Avval rasmni, keyin soʻzini bos.')}</p><div class="gpics">${L.map(x=>`<button data-gp="${esc(x[0])}" aria-label="${esc(x[1])}">${face(x)}</button>`).join('')}</div><div class="gwords">${Q.map(x=>`<button data-gw="${esc(x[0])}" class="notr">${esc(x[0])}</button>`).join('')}</div>`;return}
+ if(R.k==='hear'){const o=shuf(shuf(G.ws.filter(x=>x!==w)).slice(0,3).concat([w]));G.cur=w;b.innerHTML=`<button class="ghear" data-act="gsay" aria-label="${T('Боз гӯш кун','Yana tingla')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button><div class="gpics four">${o.map(x=>`<button data-gh="${esc(x[0])}" aria-label="${esc(x[1])}">${face(x)}<span class="gl">${esc(x[1])}</span></button>`).join('')}</div>`;say(w[0]);return}
+ if(R.k==='build'){G.cur=w;G.out='';const t=w[0].replace(/[^A-Za-z]/g,'').toLowerCase();G.target=t;b.innerHTML=`<div class="gmini">${face(w)}<p class="gt">${esc(w[1])}</p></div><div class="gslots notr" id="gslots"></div><div class="gkeys notr">${shuf(t.split('')).map(c=>`<button data-gk="${c}">${c}</button>`).join('')}</div>`;gSlots();return}
+ if(R.k==='gap'){const g=gapOf(w);G.cur=w;b.innerHTML=`<div class="gask"><p class="gsent notr">${plQ(g.q)}</p></div><div class="gwords big">${shuf(G.ws).map(x=>`<button data-gg="${esc(x[0])}" class="notr">${esc(x[0])}</button>`).join('')}</div>`;return}
+ if(R.k==='speed'){G.sp={n:0,ok:0,end:Date.now()+20000,start:Date.now()};b.innerHTML=`<div class="gtime"><i id="gtime"></i></div><div class="gflip" id="gflip"></div><div class="gfoot two"><button class="b2" data-gs="0">${T('Не','Yoʻq')}</button><button class="b1" data-gs="1">${T('Дуруст','Toʻgʻri')}</button></div>`;gSpeed();
+  clearInterval(G.timer);G.timer=setInterval(()=>{if(!G||!G.sp){return}const p=(G.sp.end-Date.now())/20000,e=$('gtime');if(e)e.style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0){clearInterval(G.timer);G.done+=Math.max(0,4-G.sp.n);G.sp.over=true;gHead();gNext(500)}},100)}}
+function hl(w){const g=gapOf(w);return g?esc(g.q).replace('_____','<mark>'+esc(g.a)+'</mark>'):esc(w[2])}
+function gSlots(){const e=$('gslots');if(e)e.innerHTML=G.target.split('').map((c,i)=>`<i class="${i<G.out.length?'on':''}">${i<G.out.length?G.out[i]:''}</i>`).join('')}
+function gSpeed(){if(!G||!G.sp||G.sp.over)return;const w=G.ws[(G.sp.n+Math.floor(Math.random()*2))%G.ws.length],yes=Math.random()<.5,o=yes?w:shuf(G.ws.filter(x=>x!==w))[0];G.sp.w=w;G.sp.yes=yes;const f=$('gflip');f.innerHTML=`<h3 class="notr">${esc(w[0])}</h3><p class="gt">= ${esc(o[1])}?</p>`;f.classList.remove('in');void f.offsetWidth;f.classList.add('in')}
+function gameClick(b){const d=b.dataset;if(!G||G.busy)return false;const by=k=>G.ws.find(w=>w[0]===k);
+ if(d.gp!=null){if(b.classList.contains('ok'))return true;document.querySelectorAll('[data-gp].sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');G.pickP=d.gp;return true}
+ if(d.gw!=null){if(b.classList.contains('ok'))return true;if(!G.pickP){toast(T('Аввал расмро пахш кун.','Avval rasmni bos.'));return true}const p=document.querySelector('[data-gp].sel');
+  if(d.gw===G.pickP){gOk(by(d.gw),b);p.classList.remove('sel');p.classList.add('ok');G.pickP=null;say(d.gw);if(document.querySelectorAll('[data-gp].ok').length===G.ws.length)gNext(900)}else{gNo(by(G.pickP),b);setTimeout(()=>b.classList.remove('no'),420)}return true}
+ if(d.gh!=null||d.gg!=null){const k=d.gh!=null?d.gh:d.gg,w=G.cur;if(k===w[0]){const again=G.missed===w[0]+G.r;gOk(w,b);G.missed=null;if(d.gg!=null){const s=document.querySelector('.gsent');if(s)s.innerHTML=hl(w);say(w[2])}gNext(d.gg!=null?1700:750);if(again)G.R[G.r].q.push(w),G.total++}else{G.missed=w[0]+G.r;gNo(w,b);b.disabled=true}return true}
+ if(d.gk!=null){const c=G.target[G.out.length];if(d.gk===c){G.out+=c;b.disabled=true;if(AC)tone(440+30*G.out.length,0,.08);gSlots();if(G.out===G.target){gOk(G.cur);$('gslots').classList.add('ok');say(G.cur[0]);gNext(1000)}}else{gNo(G.cur,b);setTimeout(()=>b.classList.remove('no'),380)}return true}
+ if(d.gs!=null){const s=G.sp;if(!s||s.over)return true;const ok=(d.gs==='1')===s.yes,f=$('gflip');s.n++;if(ok){s.ok++;gOk(s.w);if(s.n>4)G.done--;f.classList.add('good')}else{gNo(s.w);f.classList.add('bad');if(s.n<=4)G.done++}const g=G;setTimeout(()=>{if(G===g){f.classList.remove('good','bad');gSpeed()}},ok?170:520);return true}
+ return false}
+function gameEnd(){clearInterval(G.timer);const res=G.ws.map(w=>{const m=G.m.get(w[0]);return {w,no:m.no,good:m.no<=1}}),won=res.filter(r=>r.good),h=hardList();
+ won.forEach(({w})=>{const s=S.words[w[0]]||{b:0,due:''};s.b=Math.max(s.b,1);s.due=addDays(today(),1);S.words[w[0]]=s;S.hard=h.filter(k=>!won.some(r=>r.w[0]===k))});res.filter(r=>!r.good).forEach(({w})=>{const s=S.words[w[0]]||{b:0,due:''};s.b=0;s.due=today();S.words[w[0]]=s;addHard(w[0])});
+ if(!S.wlog)S.wlog={};S.wlog[today()]=(S.wlog[today()]||0)+won.length;const xp=won.length*2+Math.min(5,Math.floor(G.best/4));gain(xp,'words');queue=[];G.over=true;G.done=G.total;$('gbar').style.setProperty('--p',1);$('gtitle').textContent=won.length===res.length?T('Панҷтояш ҳам дар ёд!','Beshtasi ham yodda!'):T(won.length+' аз '+res.length+' дар ёд',res.length+' tadan '+won.length+' tasi yodda');$('gcombo').textContent='';
+ if(won.length===res.length)burst();else sfx('win');mood(won.length>=3?'praise':'strict');
+ $('gbody').className='gbody g-end';$('gbody').innerHTML=`<div class="gwin">${pic('win')}</div><p class="gsum">+${xp} XP${G.best>2?', '+T('пай дар пай '+G.best+' ҷавоби дуруст','ketma-ket '+G.best+' ta toʻgʻri'):''}</p>
+ <ul class="gres">${res.map(r=>`<li class="${r.good?'':'bad'}">${PICS.has(r.w[0])?pic(r.w[0]):'<span class="gikat"></span>'}<span><b class="notr">${esc(r.w[0])}</b><small>${esc(r.w[1])}</small></span><em>${r.good?T('пагоҳ мепурсам','ertaga soʻrayman'):T('боз такрор кун','yana takrorla')}</em></li>`).join('')}</ul>
+ <div class="gfoot"><button class="b2" data-act="gclose">${T('Тамом','Tugatish')}</button><button class="b1" data-act="gagain">${T('Боз 5 калима','Yana 5 ta soʻz')}</button></div>`}
+function drawTray(){const h=hardList(),e=$('tray');if(!e)return;const n=Math.min(h.length,HARDN);
+ e.innerHTML=`<div class="trh"><h3>${T('Калимаҳои душвор','Qiyin soʻzlar')}</h3><b>${n}/${HARDN}</b></div><div class="trs">${Array.from({length:HARDN},(_,i)=>h[i]?`<span class="on">${PICS.has(h[i])?pic(h[i]):'<span class="gikat"></span>'}</span>`:'<span></span>').join('')}</div><p class="mut">${n>=HARDN?T('Панҷто ҷамъ шуд. Бозӣ мекунем, то дар ёдат монанд!','Beshta yigʻildi. Yodingda qolguncha oʻynaymiz!'):T('«Намедонам»-ро пахш кун. Панҷто шавад, Устод онҳоро бо 6 бозӣ меомӯзонад.','«Bilmayman»ni bos. Beshta boʻlsa, Ustoz ularni 6 ta oʻyin bilan oʻrgatadi.')}</p><button class="${n>=HARDN?'b1':'b2'} wide" data-act="game">${T('Бозиҳоро сар кун','Oʻyinlarni boshla')}</button>`}
 
 /* ---------- Uzbek ---------- */
 const LESSONS_UZ=[
@@ -1400,7 +1502,7 @@ const UZ={
 'Аз нав':'Qaytadan','Дарси навбатӣ':'Keyingi dars','Ба Роҳ':'Yoʻlga','Устод:':'Ustoz:','Ту:':'Sen:',
 'Бо сунъӣ зеҳн бо овоз ё навишта гап зан. Ҳамсӯҳбат дар сатҳи ту гап мезанад ва зери ҳар паёмат хатои асосиро ба тоҷикӣ мефаҳмонад.':'Sunʼiy intellekt bilan ovozli yoki yozma gaplash. Suhbatdosh sening darajangda gapiradi va har bir xabaring ostida asosiy xatoni oʻzbekcha tushuntiradi. Inglizcha soʻzni bilmasang, oʻzbekcha aytaver — u inglizchasini koʻrsatadi.',
 'Саволи рӯз':'Kun savoli','Шиносоӣ':'Tanishuv','Фурудгоҳ':'Aeroport','Мағоза':'Doʻkon','Назди духтур':'Shifokorda','Мусоҳибаи корӣ':'Ish suhbati','Баҳс':'Bahs','Гапи озод':'Erkin suhbat',
-'Ҷавобҳоро бо овоз хон':'Javoblarni ovoz bilan oʻqi','Бо англисӣ гап зан ё навис…':'Inglizcha gapir yoki yoz (qiyin boʻlsa oʻzbekcha)…','Фирист':'Yubor','Ман':'Men','Гуфтугӯи зинда':'Jonli suhbat','Бо овоз хон':'Ovoz chiqarib oʻqi','Бо овоз гап зан':'Ovoz bilan gapir',
+'Ҷавобҳоро бо овоз хон':'Javoblarni ovoz bilan oʻqi','Бо англисӣ гап зан ё навис…':'Inglizcha gapir yoki yoz (qiyin boʻlsa oʻzbekcha)…','Фирист':'Yubor','Бозиҳо':'Oʻyinlar','Пӯшидан':'Yopish','Ман':'Men','Гуфтугӯи зинда':'Jonli suhbat','Бо овоз хон':'Ovoz chiqarib oʻqi','Бо овоз гап зан':'Ovoz bilan gapir',
 'Вазъиятро аз боло интихоб кун. Ҳамсӯҳбат аввал худаш салом медиҳад ва савол медиҳад, ту бо овоз ё навишта ҷавоб медиҳӣ.':'Yuqoridan vaziyatni tanla. Suhbatdosh avval oʻzi salom berib savol beradi, sen ovozli yoki yozma javob berasan.',
 'Гӯш кун':'Tingla','Менависам…':'Yozyapman…',
 'Ҳар машқ барои сатҳ ва дарси ҳозираи ту аз нав сохта мешавад, пас ҳеҷ гоҳ такрор намешавад. Ҳар машқ аз 10 баҳо мегирад.':'Har bir mashq darajang va hozirgi darsingga moslab yangidan tuziladi, shuning uchun takrorlanmaydi. Har bir mashq 10 ballik baholanadi.',
@@ -1727,6 +1829,7 @@ function m3loop(t){requestAnimationFrame(m3loop);if(!M3.on||route!=='map'||docum
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]');if(g){const i=+g.dataset.lvl;if(i>S.unlocked){toast('Қулф! Аввал имтиҳони '+LV[S.unlocked].n+'-ро супор.');return}S.level=i;LU=null;TM=[];save();renderMap();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.gp!=null||d.gw!=null||d.gh!=null||d.gg!=null||d.gk!=null||d.gs!=null){gameClick(b);return}
  if(d.go){location.hash=d.go;return}
  if(d.pl!=null){plAnswer(+d.pl);return}
  if(d.unit!=null){const i=+d.unit;if(i>(S.prog[S.level]||0)){toast('Не! Аввал дарси '+((S.prog[S.level]||0)+1)+'-ро гузарон.');mood('strict');return}if(tBusy)return;LU=i;TM=[];mood('');renderLesson();return}
@@ -1796,8 +1899,13 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
   case 'wsay':if(cur)say(cur[0]+'. '+cur[2]);break;
   case 'wyes':answer(true);break;
   case 'wno':answer(false);break;
+  case 'game':openGame();break;
+  case 'gclose':closeGame();break;
+  case 'gagain':openGame();break;
+  case 'gsay':if(G&&G.cur)say(G.cur[0]+(G.R[G.r].k==='meet'&&G.cur[2]?'. '+G.cur[2]:''));break;
+  case 'gnext':if(G&&!G.busy){G.done++;gHead();gNext(60)}break;
  }});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auth').classList.contains('hide')){closeAuth();return}if(e.key==='Enter'&&!e.shiftKey){if(e.target.id==='ans'){e.preventDefault();tSend(e.target.value)}else if(e.target.id==='tmsg'){e.preventDefault();kSend()}else if(e.target.id==='spin'){e.preventDefault();const t=e.target.value.trim();if(t&&RUN&&!RUN.busy){RUN.chat.push({r:'s',t});spTurn()}}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G){closeGame();return}if(e.key==='Escape'&&!$('auth').classList.contains('hide')){closeAuth();return}if(e.key==='Enter'&&!e.shiftKey){if(e.target.id==='ans'){e.preventDefault();tSend(e.target.value)}else if(e.target.id==='tmsg'){e.preventDefault();kSend()}else if(e.target.id==='spin'){e.preventDefault();const t=e.target.value.trim();if(t&&RUN&&!RUN.busy){RUN.chat.push({r:'s',t});spTurn()}}}
  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-lvl]')){e.preventDefault();e.target.closest('[data-lvl]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();submitAuth(e.target)}});
 document.addEventListener('change',e=>{if(e.target.id==='tlive'){S.live=e.target.checked;save();return}if(e.target.id==='tauto'&&!e.target.checked)hush();if(e.target.id==='rate'){RATE=clamp(+e.target.value,.7,1.3);try{localStorage.setItem('ustod-rate',String(RATE))}catch(x){}say(T('Салом! Ман Устоди ту ҳастам.','Salom! Men sening Ustozingman.'),1,S.lang==='uz'?'uz':'tj')}});
