@@ -93,39 +93,58 @@ async function askClaude(key: string, msgs: Msg[]) {
   return { text, model };
 }
 
+// a model that is slow or out of quota rests for a while, so the next question goes straight to one that answers
+const rest = new Map<string, number>();
+const tired = (m: string, ms: number) => rest.set(m, Date.now() + ms);
+function ready(list: (string | undefined)[]): string[] {
+  const all = [...new Set(list.filter(Boolean))] as string[], now = Date.now();
+  return [...all.filter((m) => (rest.get(m) || 0) <= now), ...all.filter((m) => (rest.get(m) || 0) > now)];
+}
+// asks the first model; if it is silent for a few seconds the next one starts beside it, and the first good answer wins
+function race<T>(models: string[], call: (m: string, sig: AbortSignal) => Promise<T | null>, gap = 2500, budget = 50000): Promise<T | null> {
+  return new Promise((res) => {
+    let i = 0, live = 0, done = false, timer = 0;
+    const ac = new AbortController();
+    const fin = (v: T | null) => { if (done) return; done = true; clearTimeout(timer); clearTimeout(cap); ac.abort(); res(v); };
+    const cap = setTimeout(() => fin(null), budget);
+    const next = () => {
+      clearTimeout(timer);
+      if (done) return;
+      if (i >= models.length) { if (!live) fin(null); return; }
+      const m = models[i++], t0 = Date.now(); live++;
+      call(m, ac.signal).then((v) => { live--; if (v) fin(v); else next(); }, (e) => {
+        live--; if (Date.now() - t0 > 6000) tired(m, 300000);
+        if (!done) { console.error("gemini", m, String(e)); next(); }
+      });
+      timer = setTimeout(next, gap);
+    };
+    next();
+  });
+}
+const SCRIPT = "Tajik must be natural literary Tajik in Cyrillic only (with ғ ӣ қ ӯ ҳ ҷ); never use Arabic or Persian letters. Uzbek must be in Latin script with oʻ and gʻ.";
 async function askGemini(key: string, msgs: Msg[], json: boolean) {
-  const models = [...new Set([Deno.env.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"].filter(Boolean))] as string[];
-  const body = JSON.stringify({
+  const body = {
+    systemInstruction: { parts: [{ text: SCRIPT }] },
     contents: msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
     generationConfig: { temperature: 0.8, maxOutputTokens: 4096, ...(json ? { responseMimeType: "application/json" } : {}) },
-  });
+  };
   let last: Record<string, unknown> = { error: "provider" };
-  for (const model of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      signal: AbortSignal.timeout(60000),
-      headers: { "x-goog-api-key": key, "content-type": "application/json" },
-      body,
-    });
-    if (r.status === 401 || r.status === 403) {
-      const t = await r.text();
-      if (/API key|API_KEY|permission/i.test(t)) return { error: "bad_key" };
-      last = { error: "provider", status: r.status }; continue;
-    }
-    if (r.status === 429) { last = { error: "busy" }; continue; }      // each model has its own free quota
-    if (r.status === 404 || r.status === 400) { last = { error: "provider", status: r.status }; continue; }
-    if (!r.ok) { last = { error: "provider", status: r.status }; continue; }
-    const d = await r.json();
-    const parts = d?.candidates?.[0]?.content?.parts || [];
-    const text = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
-    if (!text) { last = { error: "empty" }; continue; }
+  const win = await race<Record<string, unknown>>(ready(TEXT_MODELS), async (model, sig) => {
+    const r = await gPost(key, `models/${model}:generateContent`, body, 45000, sig);
+    if (r.bad) return { error: "bad_key" };
+    if (!r.ok) { if (r.status !== 400) tired(model, 60000); last = { error: r.status === 429 ? "busy" : "provider", status: r.status }; return null; }
+    const text = textOf(r.d);
+    if (!text) { last = { error: "empty" }; return null; }
     return { text, model };
-  }
-  return last;
+  });
+  return win || last;
 }
 
 // ---------- voice: Gemini speaks and understands Tajik, Uzbek and English ----------
 const GV = "https://generativelanguage.googleapis.com/v1beta";
+const TEXT_MODELS = [Deno.env.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
+// deno-lint-ignore no-explicit-any
+const textOf = (d: any) => (d?.candidates?.[0]?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
 const LANG_NAME: Record<string, string> = { tj: "Tajik", uz: "Uzbek", en: "English" };
 type Blob64 = { data: string; mime: string };
 // finds the last audio block (base64) or all text, whatever the nesting of the reply
@@ -142,12 +161,15 @@ function findAudio(o: unknown): Blob64 | null {
   walk(o);
   return hit;
 }
-async function gPost(key: string, path: string, body: unknown, ms = 45000) {
-  const r = await fetch(`${GV}/${path}`, {
-    method: "POST", signal: AbortSignal.timeout(ms),
-    headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
-  });
-  if (r.ok) return { ok: true, d: await r.json() };
+async function gPost(key: string, path: string, body: unknown, ms = 25000, sig?: AbortSignal): Promise<{ ok: boolean; d?: any; status?: number; bad?: boolean }> {
+  let r: Response;
+  try {
+    r = await fetch(`${GV}/${path}`, {
+      method: "POST", signal: sig ? AbortSignal.any([sig, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms),
+      headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (r.ok) return { ok: true, d: await r.json() };
+  } catch (e) { if (sig) throw e; console.error("gemini", path, String(e)); return { ok: false, status: 0 }; }
   const t = (await r.text()).slice(0, 300);
   console.error("gemini", path, r.status, t);
   return { ok: false, status: r.status, bad: (r.status === 401 || r.status === 403 || r.status === 400) && /API key|API_KEY/i.test(t) };
@@ -161,14 +183,14 @@ async function tts(b: Record<string, unknown>) {
   if (q?.error) return q;
   const voice = "Charon", style = `A warm, wise male teacher, native ${LANG_NAME[lang]} speaker, clear pronunciation, natural pace`;
   let busy = false;
-  for (const model of [...new Set([Deno.env.get("GEMINI_TTS_MODEL"), "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"].filter(Boolean))] as string[]) {
+  for (const model of ready([Deno.env.get("GEMINI_TTS_MODEL"), "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])) {
     const a = await gPost(key, "interactions", {
       model, input: [{ type: "user_input", content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style }] }] }],
       response_format: { type: "audio" }, generation_config: { speech_config: [{ voice }] },
     });
     if (a.bad) return { error: "bad_key" };
     let au = a.ok ? findAudio(a.d) : null;
-    if (!au && a.status !== 429) {
+    if (!au && a.status !== 429 && a.status !== 0) {
       const g = await gPost(key, `models/${model}:generateContent`, {
         contents: [{ role: "user", parts: [{ text }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
@@ -178,6 +200,7 @@ async function tts(b: Record<string, unknown>) {
     }
     if (a.status === 429) busy = true;
     if (au) return { audio: au.data, mime: au.mime, model };
+    tired(model, 120000);
   }
   return { error: busy ? "busy" : "provider" };
 }
@@ -193,18 +216,17 @@ async function stt(b: Record<string, unknown>) {
     ". Tajik: standard Cyrillic Tajik spelling with ғ ӣ қ ӯ ҳ ҷ, never Persian script and never Russian translation. Uzbek: Latin script with oʻ gʻ sh ch. English: normal spelling, and keep the learner's grammar mistakes exactly as spoken. Do not translate, correct, answer or add anything. If there is no speech, return an empty string." +
     ' Reply with JSON only: {"text": "...", "lang": "tj" | "uz" | "en"}';
   let busy = false;
-  for (const model of [...new Set([Deno.env.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean))] as string[]) {
+  const win = await race<Record<string, unknown>>(ready(TEXT_MODELS), async (model, sig) => {
     const r = await gPost(key, `models/${model}:generateContent`, {
       contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: audio } }] }],
       generationConfig: { temperature: 0, maxOutputTokens: 2048, responseMimeType: "application/json" },
-    });
+    }, 40000, sig);
     if (r.bad) return { error: "bad_key" };
-    if (!r.ok) { if (r.status === 429) busy = true; continue; }
-    const parts = r.d?.candidates?.[0]?.content?.parts || [];
-    const v = parseJson(parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("")) as { text?: string; lang?: string } | null;
-    if (v && typeof v.text === "string") return { text: v.text.trim(), lang: v.lang || lang || null, model };
-  }
-  return { error: busy ? "busy" : "provider" };
+    if (!r.ok) { if (r.status === 429) busy = true; if (r.status !== 400) tired(model, 60000); return null; }
+    const v = parseJson(textOf(r.d)) as { text?: string; lang?: string } | null;
+    return v && typeof v.text === "string" ? { text: v.text.trim(), lang: v.lang || lang || null, model } : null;
+  });
+  return win || { error: busy ? "busy" : "provider" };
 }
 
 async function ai(b: Record<string, unknown>) {
