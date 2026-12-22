@@ -112,7 +112,7 @@ function race<T>(models: string[], call: (m: string, sig: AbortSignal) => Promis
       if (done) return;
       if (i >= models.length) { if (!live) fin(null); return; }
       const m = models[i++], t0 = Date.now(); live++;
-      call(m, ac.signal).then((v) => { live--; if (v) fin(v); else next(); }, (e) => {
+      call(m, ac.signal).then((v) => { live--; if (done) (v as { stop?: () => void } | null)?.stop?.(); else if (v) fin(v); else next(); }, (e) => {
         live--; if (Date.now() - t0 > 6000) tired(m, 300000);
         if (!done) { console.error("gemini", m, String(e)); next(); }
       });

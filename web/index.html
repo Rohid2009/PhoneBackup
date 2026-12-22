@@ -688,7 +688,7 @@ function splitRuns(text,lang){text=String(text||'');if(lang!=='tj')return [{t:te
  return out.length>24?[{t:text,l:'tj'}]:out.filter(x=>x.t.trim())}
 function toLines(lines){const o=[];lines.forEach(l=>{const L=l.lang||'en';splitRuns(l.text,L).forEach(r=>{const [tag,f]=voicePlan(r.l);const t=f(r.t).replace(/→/g,', ').replace(/_{2,}/g,' ... ').trim();if(t)o.push({text:t.slice(0,1900),language:tag})})});return o.slice(0,60)}
 /* server voice (Gemini, native Tajik) for the phone app */
-let AIV=false,srvOff=0,srvAu=null,sayTok=0;const SVC=new Map();
+let AIV=false,srvOff=0,ttsOff=0,srvAu=null,sayTok=0;const SVC=new Map();
 const srvVoice=()=>!INCLAUDE&&AIV&&ACC&&Date.now()>srvOff;
 function b64Blob(b,m){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
  if(/l16|pcm/i.test(m)){const r=+(/rate=(\d+)/.exec(m)||[])[1]||24000,h=new DataView(new ArrayBuffer(44)),w=(o,x)=>{for(let i=0;i<4;i++)h.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+a.length,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,r,true);h.setUint32(28,r*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,a.length,true);return new Blob([h.buffer,a],{type:'audio/wav'})}
@@ -701,7 +701,7 @@ function srvOpen(text,lang){const k=lang+'|'+text;if(SVC.has(k)){const o=SVC.get
    if((r.headers.get('content-type')||'').includes('json')||!r.body){const d=await r.json().catch(()=>({}));throw {code:d.error||'server'}}
    const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;if(value&&value.length){o.c.push(value);wake()}}
    if(!o.c.length)throw {code:'server'}}
-  catch(e){o.err=e;if(SVC.get(k)===o)SVC.delete(k);const c=e&&e.code;if(!o.c.length)srvOff=Date.now()+(c==='busy'||c==='limit'?6e5:c?12e4:15e3)}
+  catch(e){o.err=e;if(SVC.get(k)===o)SVC.delete(k);const c=e&&e.code;if(!o.c.length)ttsOff=Date.now()+(c==='busy'||c==='limit'?6e5:c?12e4:15e3)}
   o.done=true;wake()})();return o}
 let VCX=null;
 function srvPlay(o,rate){return new Promise(res=>{if(!VCX||VCX.state==='closed'){try{VCX=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000})}catch(e){return res(false)}}
@@ -718,7 +718,7 @@ function hush(){sayTok++;if(srvAu){try{srvAu.pause()}catch(e){}srvAu=null}if(TTS
 /* says lines in order; resolves true when everything was heard */
 async function sayLines(lines){lines=lines.filter(l=>l&&l.text);if(!lines.length)return false;const tok=++sayTok;if(srvAu){try{srvAu.pause()}catch(e){}srvAu=null}
  if(INCLAUDE){if(!TTS)return false;try{await TTS.speak(toLines(lines),{rate:RATE});return true}catch(e){if(e&&['upstream_error','invalid_argument'].includes(e.code)){try{await TTS.speak(lines.map(l=>({text:String(l.text).slice(0,1900)})));return true}catch(x){}}return false}}
- const pre=lines.map(l=>(l.lang||'en')!=='en'&&srvVoice()?srvOpen(String(l.text),l.lang):null);
+ const pre=lines.map(l=>(l.lang||'en')!=='en'&&srvVoice()&&Date.now()>ttsOff?srvOpen(String(l.text),l.lang):null);
  for(let i=0;i<lines.length;i++){let ok=false;if(pre[i])ok=await srvPlay(pre[i],RATE);if(tok!==sayTok)return false;
   if(!ok){if(!TTS)continue;try{await TTS.speak(toLines([lines[i]]),{rate:lines[i].rate||1})}catch(e){}}if(tok!==sayTok)return false}
  return true}
@@ -1681,7 +1681,7 @@ function drawKey(){const e=$('keycard');if(!e)return;const own=!!(ACC&&ACC.user&
  e.innerHTML=`<div class="card"><h3>${T('Калиди Gemini','Gemini kaliti')}</h3><form id="keyf" class="authf" autocomplete="off">${own?'':`<label>${T('Рамзи соҳиб (6 рақам)','Egasi kodi (6 raqam)')}<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off"></label>`}<label>${T('Калид','Kalit')}<input name="key" type="password" required minlength="20" maxlength="400" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${T('Ин ҷо гузор (Paste)','Shu yerga qoʻy (Paste)')}"></label><p class="err" id="keyerr" role="alert"></p><button class="b1 wide" type="submit"${keyBusy?' disabled':''}>${T('Санҷида нигоҳ дор','Tekshirib saqla')}</button></form><button class="lnk" data-act="keyget">${T('Калидро аз куҷо гирам?','Kalitni qayerdan olaman?')}</button></div>`}
 async function submitKey(f){if(keyBusy)return;const er=m=>{const x=$('keyerr');if(x)x.textContent=m},bt=f.querySelector('[type=submit]');keyBusy=true;bt.disabled=true;bt.textContent=T('Месанҷам…','Tekshiryapman…');er('');let d;
  try{d=await api('set_key',{code:f.code?f.code.value.trim():'',key:f.key.value.trim()})}catch(e){d={error:e.code||'server'}}keyBusy=false;
- if(d.ok){f.key.value='';if(ACC&&ACC.user){ACC.user.owner=true;setAcc(ACC)}aiStat='gemini';AIV=true;keyForm=false;srvOff=0;renderMe();burst();toast(T('Калид кор мекунад. Устод тайёр аст!','Kalit ishlayapti. Ustoz tayyor!'));sayLines([{text:T('Салом! Ман Устод ҳастам. Акнун дарсро сар мекунем.','Salom! Men Ustozman. Endi darsni boshlaymiz.'),lang:S.lang==='uz'?'uz':'tj'}]);return}
+ if(d.ok){f.key.value='';if(ACC&&ACC.user){ACC.user.owner=true;setAcc(ACC)}aiStat='gemini';AIV=true;keyForm=false;srvOff=ttsOff=0;renderMe();burst();toast(T('Калид кор мекунад. Устод тайёр аст!','Kalit ishlayapti. Ustoz tayyor!'));sayLines([{text:T('Салом! Ман Устод ҳастам. Акнун дарсро сар мекунем.','Salom! Men Ustozman. Endi darsni boshlaymiz.'),lang:S.lang==='uz'?'uz':'tj'}]);return}
  bt.disabled=false;bt.textContent=T('Санҷида нигоҳ дор','Tekshirib saqla');er(d.error==='bad_code'?T('Рамзи соҳиб нодуруст аст.','Egasi kodi notoʻgʻri.'):d.error==='locked'?T('Рамз аллакай истифода шудааст ё қулф аст. Рамзи нав лозим.','Kod ishlatilgan yoki qulflangan. Yangi kod kerak.'):d.error==='bad_key'?T('Google ин калидро қабул накард. Онро пурра нусхабардорӣ кун.','Google bu kalitni qabul qilmadi. Uni toʻliq nusxala.'):d.error==='offline'?T('Интернет нест.','Internet yoʻq.'):d.error==='auth'?T('Аввал ворид шав.','Avval kir.'):T('Сервер ҷавоб надод. Боз кӯшиш кун.','Server javob bermadi. Yana urinib koʻr.'))}
 function drawSettings(){drawKey();const b=$('mesets');if(!b)return;const th=document.documentElement.dataset.theme||'auto';let rem=null;try{rem=JSON.parse(localStorage.getItem('ustod-rem')||'null')}catch(e){}
  const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-${act}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
