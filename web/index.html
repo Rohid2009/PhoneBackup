@@ -428,7 +428,8 @@ main{view-transition-name:main;padding-top:12px}
 .metiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}@media(min-width:760px){.metiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .metile{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:center;padding:15px;border-radius:18px;background:var(--card);color:var(--ink);text-decoration:none}.metile svg{width:26px;height:26px;color:var(--lapis)}.metile b{font:700 16px Geologica,sans-serif;letter-spacing:-.02em}.metile span{grid-column:1/-1;font-size:13.500px;color:var(--mut);line-height:1.35}
 .set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.set>span:first-child{font-weight:600}.set input[type=range]{width:min(200px,100%);accent-color:var(--gold)}
-.upd{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:#fff;color:#14184a;font-weight:600;box-shadow:0 10px 30px #0006}.upd .b1{padding:10px 16px}
+#tlog>*{scroll-margin:90px 0 180px}
+.upd{position:fixed;z-index:60;left:12px;right:12px;top:calc(76px + env(safe-area-inset-top));max-width:480px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:#fff;color:#14184a;font-weight:600;box-shadow:0 10px 30px #0006}.upd .b1{padding:10px 16px}
 .lgl{list-style:none;margin:12px 0 6px;padding:0;display:grid;gap:2px}.lgl li{display:grid;grid-template-columns:28px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:14px}.lgl li.me{background:var(--tint);box-shadow:inset 5px 0 0 var(--gold)}.lgl .rk{font:800 16px Geologica,sans-serif;text-align:center;color:var(--mut)}.rk.g1{color:var(--gold)!important}.rk.g2{color:light-dark(#6d76a8,#dfe4ff)!important}.rk.g3{color:light-dark(#a85f22,#eba873)!important}.lgl .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 14px Geologica,sans-serif;background:var(--gc,var(--gem));color:#0a0e3a}.lgl .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl .nm small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl .xp{font:700 15px Geologica,sans-serif;font-variant-numeric:tabular-nums}
 .lgempty{text-align:left}.cup3d{display:none}.addf{display:flex;gap:8px;margin-top:10px}.addf input{flex:1}
 /* sheets */
@@ -688,6 +689,7 @@ function splitRuns(text,lang){text=String(text||'');if(lang!=='tj')return [{t:te
  return out.length>24?[{t:text,l:'tj'}]:out.filter(x=>x.t.trim())}
 function toLines(lines){const o=[];lines.forEach(l=>{const L=l.lang||'en';splitRuns(l.text,L).forEach(r=>{const [tag,f]=voicePlan(r.l);const t=f(r.t).replace(/→/g,', ').replace(/_{2,}/g,' ... ').trim();if(t)o.push({text:t.slice(0,1900),language:tag})})});return o.slice(0,60)}
 /* server voice (Gemini, native Tajik) for the phone app */
+const VOICE=BACKEND+'-voice';
 let AIV=false,srvOff=0,ttsOff=0,srvAu=null,sayTok=0;const SVC=new Map();
 const srvVoice=()=>!INCLAUDE&&AIV&&ACC&&Date.now()>srvOff;
 function b64Blob(b,m){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
@@ -697,9 +699,11 @@ function b64Blob(b,m){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s
 const MU=new Float32Array(256).map((_,i)=>{const u=~i&255,t=((((u&15)<<3)+132)<<((u&112)>>4))-132;return (u&128?-t:t)/32768});
 function srvOpen(text,lang){const k=lang+'|'+text;if(SVC.has(k)){const o=SVC.get(k);SVC.delete(k);SVC.set(k,o);return o}
  const o={c:[],done:false,err:null,on:null};SVC.set(k,o);if(SVC.size>24)SVC.delete(SVC.keys().next().value);const wake=()=>{if(o.on)o.on()};
- (async()=>{try{const r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'tts',token:ACC&&ACC.token||'',text:text.slice(0,900),lang,stream:true})});
-   if((r.headers.get('content-type')||'').includes('json')||!r.body){const d=await r.json().catch(()=>({}));throw {code:d.error||'server'}}
-   const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;if(value&&value.length){o.c.push(value);wake()}}
+ (async()=>{try{let err=null;for(const [u,q] of [[VOICE,{action:'say'}],[BACKEND,{action:'tts',stream:true}]]){let r;
+    try{r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({token:ACC&&ACC.token||'',text:text.slice(0,900),lang},q))})}catch(e){err={code:''};continue}
+    if((r.headers.get('content-type')||'').includes('json')||!r.body){const d=await r.json().catch(()=>({}));err={code:d.error||'server'};if(['limit','auth','no_key'].includes(d.error))break;continue}
+    const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;if(value&&value.length){o.c.push(value);wake()}}if(o.c.length)break}
+   if(!o.c.length&&err)throw err;
    if(!o.c.length)throw {code:'server'}}
   catch(e){o.err=e;if(SVC.get(k)===o)SVC.delete(k);const c=e&&e.code;if(!o.c.length)ttsOff=Date.now()+(c==='busy'||c==='limit'?6e5:c?12e4:15e3)}
   o.done=true;wake()})();return o}
@@ -710,7 +714,7 @@ function srvPlay(o,rate){return new Promise(res=>{if(!VCX||VCX.state==='closed')
   const me={pause:()=>fin(true)};srvAu=me;
   function pump(){if(end)return;if(!on){have=o.c.reduce((n,x)=>n+x.length,0);if(!have&&o.done)return fin(false);if(have<6000&&!o.done)return;
     if(cx.state!=='running'){if(!tm)tm=setTimeout(()=>{tm=0;cx.state==='running'?pump():fin(false)},900);return}on=true;at=cx.currentTime+.06;setTalk(true)}
-   while(i<o.c.length){let n=0,j=i;while(j<o.c.length&&n<12000)n+=o.c[j++].length;const b=cx.createBuffer(1,n,24000),f=b.getChannelData(0);let q=0;for(;i<j;i++)for(const x of o.c[i])f[q++]=MU[x];
+   while(i<o.c.length){let n=0,j=i;while(j<o.c.length&&n<12000)n+=o.c[j++].length;const b=cx.createBuffer(1,n,24000),f=b.getChannelData(0);let q=0;for(;i<j;i++){const k=o.c[i];if(k instanceof Int16Array)for(const x of k)f[q++]=x/32768;else for(const x of k)f[q++]=MU[x]}
     const s=cx.createBufferSource();s.buffer=b;s.playbackRate.value=sp;s.connect(cx.destination);if(at<cx.currentTime)at=cx.currentTime+.05;s.start(at);at+=n/24000/sp;nodes.add(s);s.onended=()=>nodes.delete(s)}
    if(o.done){clearTimeout(tm);tm=setTimeout(()=>fin(true),Math.max(0,(at-cx.currentTime)*1000)+60)}}
   o.on=pump;pump()})}
@@ -763,7 +767,7 @@ function langCmd(raw){let t=' '+String(raw||'').toLowerCase().replace(/[ʻʼ’'
  const vm=t.match(verb),vi=vm?vm.index:0;let best=null,bd=1e9;
  for(const [l,re] of LT){const r=new RegExp(re.source,'g');let m;while((m=r.exec(t))){const dd=Math.abs(m.index-vi);if(dd<bd){bd=dd;best=l}}}
  return best}
-function setSpeak(l,quiet){if(!['en','uz','tj'].includes(l))return;S.speak=l;micMode=null;if(l!=='en')S.lang=l;save();queue=[];renderAll();applyLang();
+function setSpeak(l,quiet){if(!['en','uz','tj'].includes(l))return;S.speak=l;micMode=null;if(l!=='en')S.lang=l;const lon=!!LC;liveStop();save();queue=[];renderAll();applyLang();if(lon)setTimeout(liveStart,60);
  if(!quiet)toast(l==='uz'?'Xoʻp! Endi oʻzbekcha gaplashamiz.':l==='tj'?'Хуб! Акнун бо тоҷикӣ гап мезанем.':S.lang==='uz'?'OK! Endi yana inglizcha mashq qilamiz.':'Хуб! Боз бо англисӣ машқ мекунем.')}
 function onPartial(p){const t=p&&p.text||'';armSilence();if(dTarget==='pron'){const h=$('heard');if(h)h.textContent=(heard+' '+t).trim()}else{const el=$(dTarget);if(el)el.value=(dBase+' '+t).trim()}}
 function onFinal(p){const t=p&&p.text||'';if(t)gotV=true;armSilence();if(dTarget==='pron'){heard=(heard+' '+t).trim();const h=$('heard');if(h)h.textContent=heard}else{dBase=(dBase+' '+t).trim();const el=$(dTarget);if(el)el.value=dBase}}
@@ -773,7 +777,61 @@ function onDState(p){const was=dLive,stt=p&&p.state;if(stt==='starting')return;d
  if(dTarget==='pron'){if(was){if(heard)gradePron();else if($('heard'))toast(T('Ҳеҷ чиз нашунидам. Баландтар гӯй.','Hech narsa eshitmadim. Balandroq gapir.'))}return}
  const f=sendAfter;sendAfter=null;if(f){f();return}
  if(gotV&&dTarget==='tmsg'&&live()&&!kBusy&&route==='talk'){gotV=false;voiceTurn=true;kSend()}}
-function mic(target,btn){if(dLive&&ACT){ACT.stop().catch(()=>{});return}
+/* ---------- live talk: the learner speaks, the teacher answers at once (the phone talks to Gemini Live with a one-time key) ---------- */
+let LC=null,liveOff=0,ldT=0;
+const liveOK=()=>live()&&srvVoice()&&Date.now()>liveOff&&!!(window.WebSocket&&navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext));
+function kVoice(){const s=SCEN.find(x=>x.id===sc)||SCEN[1],lv=LV[S.level],h=TK.slice(-12).map(m=>(m.r==='ai'?'Ustod: ':'Learner: ')+m.t).join('\n').slice(-2500);
+ const base='You are Ustod, a kind, wise, slightly strict teacher from Tajikistan inside an app that helps '+NAT()+'-speaking people learn English. This is a spoken phone-like conversation: answer at once, never read out symbols, lists or notes. The learner speaks '+NAT()+', English or both, sometimes with an accent or mistakes: work out what they mean. Learner level: '+lv.n+' ('+lv.c+').\n'
+  +'When you speak Tajik, speak correct, natural literary Tajik of Dushanbe and Khujand, say "ту" to the learner, and never mix in Persian of Iran or Russian. When you speak Uzbek, speak natural modern Uzbek and say "sen". If the learner asks you to speak another of these three languages, switch at once and keep to it.\n';
+ return base+(S.speak!=='en'?'Speak '+SPKN()+' now. Talk freely about anything they want: answer their questions, share ideas, joke a little. At most 3 short sentences, usually ending with a question. If they ask how to say something in English, say it slowly in English and explain briefly in '+SPKN()+'. If they speak English and make a mistake, give the correct sentence once.'
+  :'Speak English now and play '+s.role+'. Situation: '+s.en+(s.id==='daily'?'"'+DAILY[dayIdx()]+'" Ask it first, then natural follow-up questions.':'')+' Use English of the learner\'s level'+(S.level<2?', and speak slowly and very clearly':'')+': at most 2 short sentences, then one question. When the learner makes an important mistake, first say the correct sentence once in a friendly way ("We say: ..."), then go on. If they do not know a word and say it in '+NAT()+', give them the English for it and go on in English.')
+  +(h?'\n\nThe conversation so far:\n'+h+'\nGo on from here. Do not greet again.':'')}
+function liveUI(){const b=$('micT'),m=$('tmsg');if(b){b.classList.toggle('live',!!(LC&&LC.ready));b.classList.toggle('wait',!!(LC&&!LC.ready))}
+ if(m){if(LC)m.placeholder=LC.ready?T('Гӯш мекунам…','Tinglayapman…'):T('Пайваст мешавам…','Ulanyapman…');else drawTLang()}}
+function liveDraw(){if(ldT)return;ldT=setTimeout(()=>{ldT=0;if(route==='talk'){drawTalk();liveUI()}},120)}
+function liveStop(msg){const me=LC;if(!me)return;LC=null;clearTimeout(me.tm);try{if(me.ws)me.ws.close()}catch(e){}if(me.st)me.st.getTracks().forEach(t=>t.stop());if(me.ac)me.ac.close().catch(()=>{});if(me.play)hush();
+ TK=TK.filter(m=>m.t.trim());level(0);if(route==='talk'){drawTalk();liveUI()}if(msg)toast(msg)}
+async function liveStart(){if(LC||kBusy)return;hush();const me=LC={ready:false,skip:[],last:Date.now(),mute:0};liveUI();
+ try{me.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+ catch(e){if(LC===me)liveStop(e&&e.name==='NotAllowedError'?T('Иҷозати микрофон дода нашуд.','Mikrofonga ruxsat berilmadi.'):T('Микрофон кор накард. Навишта ҷавоб деҳ.','Mikrofon ishlamadi. Yozib javob ber.'));return}
+ if(LC!==me){me.st.getTracks().forEach(t=>t.stop());return}
+ try{const ac=me.ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(me.st),got=f=>liveSend(me,f);
+  try{const u=URL.createObjectURL(new Blob(["registerProcessor('ustod-mic',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.n=0}process(i){const c=i[0]&&i[0][0];if(c)for(const x of c){this.b[this.n++]=x;if(this.n===1600){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'}));
+   await ac.audioWorklet.addModule(u);URL.revokeObjectURL(u);const n=new AudioWorkletNode(ac,'ustod-mic',{numberOfOutputs:0});n.port.onmessage=e=>got(e.data);src.connect(n)}
+  catch(e){const n=ac.createScriptProcessor(2048,1,1);n.onaudioprocess=e=>got(e.inputBuffer.getChannelData(0).slice());src.connect(n);n.connect(ac.destination)}
+  if(LC===me)await liveOpen(me)}
+ catch(e){liveFail(me,e)}}
+/* the live line did not open: the ordinary microphone takes over at once */
+function liveFail(me,e){if(LC!==me)return;const c=e&&e.code;liveOff=Date.now()+(c==='busy'?12e4:6e4);liveStop();if(c==='auth'||c==='limit'||c==='no_key'){toast(aiErr(e));return}if(route==='talk')mic('tmsg','micT')}
+async function liveOpen(me){me.ready=false;liveUI();const nat=S.lang==='uz'?'uz':'tj';let d;
+ try{const r=await fetch(VOICE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'live',token:ACC&&ACC.token||'',system:kVoice(),langs:S.speak==='en'?['en',nat]:[S.speak],skip:me.skip})});d=await r.json()}catch(e){d={error:'offline'}}
+ if(LC!==me)return;if(!d.key){if(d.model&&me.skip.length<3){me.skip.push(d.model);return liveOpen(me)}throw {code:d.error||'server'}}
+ const ws=me.ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(d.key));ws.binaryType='arraybuffer';
+ clearTimeout(me.tm);me.tm=setTimeout(()=>{if(LC===me&&me.ws===ws&&!me.ready)ws.close()},9000);
+ ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+d.model}}));
+ ws.onmessage=e=>{if(LC===me&&me.ws===ws)try{liveGot(me,JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data)))}catch(x){}};
+ ws.onclose=()=>{if(LC!==me||me.ws!==ws)return;if(me.ready){if(Date.now()-me.at>2e4){liveOpen(me).catch(e=>liveFail(me,e));return}me.skip.push(d.model)}else me.skip.push(d.model);if(me.skip.length<3)liveOpen(me).catch(e=>liveFail(me,e));else liveFail(me,{code:'busy'})}}
+function liveSend(me,f){if(LC!==me)return;let e=0;for(const x of f)e+=x*x;const talk=!!srvAu||me.play;level(talk?0:Math.sqrt(e/f.length));
+ if(!me.ready||talk||Date.now()<me.mute||me.ws.readyState!==1)return;const a=new Int16Array(f.length);for(let i=0;i<a.length;i++)a[i]=clamp(f[i],-1,1)*32767;
+ me.ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(String.fromCharCode.apply(null,new Uint8Array(a.buffer))),mimeType:'audio/pcm;rate=16000'}}}))}
+function liveGot(me,m){if(m.setupComplete){clearTimeout(me.tm);me.ready=true;me.at=me.last=Date.now();me.renew=false;liveUI();buzz(15);
+  if(!TK.length)me.ws.send(JSON.stringify({realtimeInput:{text:S.speak==='en'?'(The learner has just joined. Greet them in character and ask your first question.)':'(The learner has just joined. Greet them warmly in '+SPKN()+' and ask how they are.)'}}));return}
+ if(m.goAway)me.renew=true;const s=m.serverContent;if(!s)return;
+ if(s.inputTranscription&&s.inputTranscription.text){if(!me.me){me.me={r:'me',t:''};const k=me.ai?TK.indexOf(me.ai):-1;if(k>=0)TK.splice(k,0,me.me);else TK.push(me.me)}me.me.t+=s.inputTranscription.text;me.last=Date.now();liveDraw()}
+ if(s.interrupted&&me.play)hush();
+ for(const p of s.modelTurn&&s.modelTurn.parts||[])if(p.inlineData&&p.inlineData.data){const x=atob(p.inlineData.data),a=new Int16Array(x.length>>1);for(let i=0;i<a.length;i++)a[i]=x.charCodeAt(2*i)|x.charCodeAt(2*i+1)<<8;
+   if(!me.play){const o=me.play={c:[],done:false,on:null};srvPlay(o,1).then(()=>{if(me.play===o)me.play=null;me.last=Date.now();me.mute=me.last+250})}me.play.c.push(a);if(me.play.on)me.play.on()}
+ if(s.outputTranscription&&s.outputTranscription.text){if(!me.ai){me.ai={r:'ai',lang:S.speak,t:'',words:[]};TK.push(me.ai)}me.ai.t+=s.outputTranscription.text;liveDraw()}
+ if((s.generationComplete||s.turnComplete)&&me.play){me.play.done=true;if(me.play.on)me.play.on()}
+ if(s.turnComplete){const u=me.me;me.me=me.ai=null;me.last=Date.now();if(u&&u.t.trim()){u.t=u.t.trim();if(S.speak==='en'){logHist('talk',0);gain(4,'drill');liveFix(u)}}liveDraw();if(me.renew){me.renew=false;const w=me.ws;me.ws=null;try{w.close()}catch(e){}liveOpen(me).catch(e=>liveFail(me,e))}}}
+/* the correction under the learner's words comes a moment later, without stopping the talk */
+async function liveFix(u){if(u.t.split(/\s+/).length<3||!SAMPLE)return;const k=TK.indexOf(u),q=k>0?TK[k-1].t:'';
+ try{const v=await ask([{role:'user',content:'A '+NAT()+'-speaking learner of English (level '+LV[S.level].n+') is talking to a partner. The partner said: "'+q+'" The learner said (speech recogniser): "'+u.t+'"\nFind the ONE most important grammar or vocabulary mistake. Ignore punctuation, capital letters, natural short spoken answers and anything the recogniser may have misheard. If the learner used '+NAT()+' words because they did not know the English, put those words in "wrong" and the natural English in "right". If there is no real mistake, "fix" is null.\nAnswer with only one JSON object: {"fix": {"wrong": "...", "right": "...", "why_tj": "1 short sentence in '+LANGW()+'"} or null}.'}],'default');
+  if(v&&v.fix&&v.fix.right){u.fix={wrong:String(v.fix.wrong||''),right:String(v.fix.right),why:String(v.fix.why_tj||'')};liveDraw()}}catch(e){}}
+setInterval(()=>{if(LC&&LC.ready&&!LC.play&&Date.now()-LC.last>9e4)liveStop(T('Суҳбатро қатъ кардам. Микрофонро пахш кун, давом медиҳем.','Suhbatni toʻxtatdim. Mikrofonni bos, davom etamiz.'))},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)liveStop()});
+function mic(target,btn){if(target==='tmsg'&&LC){liveStop();return}if(target==='tmsg'&&!dLive&&liveOK()){liveStart();return}
+ if(dLive&&ACT){ACT.stop().catch(()=>{});return}
  const l=micL(target),useRec=target!=='pron'&&recOK();ACT=useRec?REC:DICT;
  if(!ACT){toast(T('Микрофон дар Chrome ва барномаи Claude барои компютер кор мекунад. Ҳоло навишта ҷавоб деҳ.','Mikrofon Chrome va kompyuterdagi Claude ilovasida ishlaydi. Hozircha yozib javob ber.'));return}
  SPL=LOC[l]||'en-US';dTarget=target;dBtn=btn;if(target==='pron')heard='';else{const el=$(target);dBase=el?el.value.trim():''}
@@ -820,7 +878,7 @@ const VIEWS=['map','lesson','talk','skills','run','exam','words','progress','pla
 let route='map';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function go(r){if(document.startViewTransition&&!RM&&r!==route&&document.visibilityState==='visible'){try{document.startViewTransition(()=>goNow(r));return}catch(e){}}goNow(r)}
-function goNow(r){if(!VIEWS.includes(r))r='map';if(r==='run'&&!RUN)r='skills';if(route!==r)hush();route=r;document.body.classList.toggle('home',r==='map');document.body.classList.toggle('hero',['map','lesson','exam'].includes(r));document.body.classList.remove('scrolled');skin();VIEWS.forEach(v=>$('v-'+v).classList.toggle('hide',v!==r));const navr=r==='run'?(RUN&&RUN.exam?'exam':'skills'):(innerWidth<900&&['exam','words','progress','plan'].includes(r))?'me':r;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navr));
+function goNow(r){if(r!=='talk'&&LC)liveStop();if(!VIEWS.includes(r))r='map';if(r==='run'&&!RUN)r='skills';if(route!==r)hush();route=r;document.body.classList.toggle('home',r==='map');document.body.classList.toggle('hero',['map','lesson','exam'].includes(r));document.body.classList.remove('scrolled');skin();VIEWS.forEach(v=>$('v-'+v).classList.toggle('hide',v!==r));const navr=r==='run'?(RUN&&RUN.exam?'exam':'skills'):(innerWidth<900&&['exam','words','progress','plan'].includes(r))?'me':r;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navr));
  if(r==='map')renderMap();if(r==='lesson')renderLesson();if(r==='skills')renderTiles();if(r==='exam')renderExam();if(r==='words')showCard();if(r==='talk')renderTalk();if(r==='progress')renderProgress();if(r==='plan')renderPlan();if(r==='me')renderMe();window.scrollTo(0,0)}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -1379,7 +1437,8 @@ async function kTurn(){if(!SAMPLE){toast(noAI);drawTalk();return}kBusy=true;draw
   if(['en','uz','tj'].includes(v.switch)&&v.switch!==S.speak)setSpeak(v.switch,true);
   TK.push({r:'ai',lang:S.speak,t:String(v.reply||'…'),words:Array.isArray(v.words)?v.words.slice(0,3).map(w=>({en:String(w&&w.en||''),tj:String(w&&w.tj||'')})).filter(w=>w.en):[]});mood(last&&last.r==='me'&&!v.fix?'':'');if($('tauto').checked){const m=TK[TK.length-1],vt=voiceTurn;voiceTurn=false;say(m.t,1,m.lang).then(ok=>{if(ok&&vt&&live()&&route==='talk'&&!INCLAUDE&&recOK()&&!dLive&&!kBusy)mic('tmsg','micT')})}}
  catch(e){toast(e&&e.code==='none'?noAI:aiErr(e))}kBusy=false;drawTalk()}
-function kSend(){if(dLive&&ACT){sendAfter=()=>{if($('tmsg').value.trim()){voiceTurn=true;kSend()}};ACT.stop().catch(()=>{});return}const t=$('tmsg').value.trim();if(!t||kBusy)return;hush();const c=langCmd(t);
+function kSend(){if(LC&&LC.ready){const t=$('tmsg').value.trim();if(!t){liveStop();return}$('tmsg').value='';if(LC.play)hush();TK.push({r:'me',t});LC.me=LC.ai=null;LC.last=Date.now();LC.ws.send(JSON.stringify({realtimeInput:{text:t}}));liveDraw();return}
+ if(dLive&&ACT){sendAfter=()=>{if($('tmsg').value.trim()){voiceTurn=true;kSend()}};ACT.stop().catch(()=>{});return}const t=$('tmsg').value.trim();if(!t||kBusy)return;hush();const c=langCmd(t);
  TK.push({r:'me',t});$('tmsg').value='';dBase='';
  if(c&&c!==S.speak)setSpeak(c);else if(S.speak==='en'&&!c){logHist('talk',0);gain(4,'drill')}
  kTurn()}
@@ -1867,7 +1926,7 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
  if(d.topt!=null){const t=lastT()&&lastT().task;if(t&&t.options)tSend(t.options[+d.topt]);return}
  if(d.mic){mic(d.mic,b.id);return}
  if(d.skill){openRun(d.skill,false);return}
- if(d.sc){if(kBusy)return;sc=d.sc;TK=[];renderTalk();kTurn();return}
+ if(d.sc){if(kBusy)return;const on=!!LC;liveStop();sc=d.sc;TK=[];renderTalk();if(on)liveStart();else kTurn();return}
  if(d.ksay){const m=TK[+d.ksay];if(m)say(m.t,1,m.lang);return}
  if(d.speak){if(d.speak!==S.speak)setSpeak(d.speak);return}
  if(d.kadd){const [i,k]=d.kadd.split(':').map(Number),w=TK[i]&&TK[i].words[k];if(w&&!deck().some(x=>x[0].toLowerCase()===w.en.toLowerCase())){S.custom.push({en:w.en,tj:w.tj});queue=[];save();toast('«'+w.en+'» ба луғат илова шуд.')}else toast('Ин калима аллакай дар луғат ҳаст.');return}
@@ -1942,7 +2001,7 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G){closeGame();return}if(e.key==='Escape'&&!$('auth').classList.contains('hide')){closeAuth();return}if(e.key==='Enter'&&!e.shiftKey){if(e.target.id==='ans'){e.preventDefault();tSend(e.target.value)}else if(e.target.id==='tmsg'){e.preventDefault();kSend()}else if(e.target.id==='spin'){e.preventDefault();const t=e.target.value.trim();if(t&&RUN&&!RUN.busy){RUN.chat.push({r:'s',t});spTurn()}}}
  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-lvl]')){e.preventDefault();e.target.closest('[data-lvl]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('submit',e=>{if(e.target.id==='keyf'){e.preventDefault();submitKey(e.target);return}if(e.target.id==='authf'){e.preventDefault();submitAuth(e.target)}});
-document.addEventListener('change',e=>{if(e.target.id==='tlive'){S.live=e.target.checked;save();return}if(e.target.id==='tauto'&&!e.target.checked)hush();if(e.target.id==='rate'){RATE=clamp(+e.target.value,.7,1.3);try{localStorage.setItem('ustod-rate',String(RATE))}catch(x){}say(T('Салом! Ман Устоди ту ҳастам.','Salom! Men sening Ustozingman.'),1,S.lang==='uz'?'uz':'tj')}});
+document.addEventListener('change',e=>{if(e.target.id==='tlive'){S.live=e.target.checked;if(!S.live)liveStop();save();return}if(e.target.id==='tauto'&&!e.target.checked)hush();if(e.target.id==='rate'){RATE=clamp(+e.target.value,.7,1.3);try{localStorage.setItem('ustod-rate',String(RATE))}catch(x){}say(T('Салом! Ман Устоди ту ҳастам.','Salom! Men sening Ustozingman.'),1,S.lang==='uz'?'uz':'tj')}});
 document.addEventListener('input',e=>{if(e.target.id==='wtext'){RUN.draft=e.target.value;$('wc').textContent=wcount(e.target.value)+' калима'}if(e.target.id==='hwtext'&&S.hw){S.hw.draft=e.target.value;save()}});
 const ro=new ResizeObserver(()=>{if(M3.on)return;const w=$('map').clientWidth;if(route==='map'&&Math.abs(w-mapW)>20)drawMap()});ro.observe($('map'));
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(route==='progress')renderProgress();if(route==='run'&&RUN&&RUN.k==='task1')drawChart()},200)});
