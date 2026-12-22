@@ -100,6 +100,89 @@ async function askGemini(key: string, msgs: Msg[], json: boolean) {
   return last;
 }
 
+// ---------- voice: Gemini speaks and understands Tajik, Uzbek and English ----------
+const GV = "https://generativelanguage.googleapis.com/v1beta";
+const LANG_NAME: Record<string, string> = { tj: "Tajik", uz: "Uzbek", en: "English" };
+type Blob64 = { data: string; mime: string };
+// finds the last audio block (base64) or all text, whatever the nesting of the reply
+function findAudio(o: unknown): Blob64 | null {
+  let hit: Blob64 | null = null;
+  const walk = (x: unknown) => {
+    if (!x || typeof x !== "object") return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    const r = x as Record<string, unknown>;
+    const mime = String(r.mime_type ?? r.mimeType ?? "");
+    if (typeof r.data === "string" && r.data.length > 200 && (r.type === "audio" || mime.startsWith("audio"))) hit = { data: r.data, mime: mime || "audio/wav" };
+    Object.values(r).forEach(walk);
+  };
+  walk(o);
+  return hit;
+}
+async function gPost(key: string, path: string, body: unknown, ms = 45000) {
+  const r = await fetch(`${GV}/${path}`, {
+    method: "POST", signal: AbortSignal.timeout(ms),
+    headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  if (r.ok) return { ok: true, d: await r.json() };
+  const t = (await r.text()).slice(0, 300);
+  console.error("gemini", path, r.status, t);
+  return { ok: false, status: r.status, bad: (r.status === 401 || r.status === 403 || r.status === 400) && /API key|API_KEY/i.test(t) };
+}
+async function tts(b: Record<string, unknown>) {
+  const key = Deno.env.get("GEMINI_API_KEY");
+  if (!key) return { error: "no_key" };
+  const text = str(b.text, 900).trim(), lang = LANG_NAME[str(b.lang, 4)] ? str(b.lang, 4) : "tj";
+  if (!text) return { error: "bad_input" };
+  const q = await rpc("ustod_ai_quota", { p_token: str(b.token, 100), p_limit: DAILY_AI * 2 });
+  if (q?.error) return q;
+  const voice = "Charon", style = `A warm, wise male teacher, native ${LANG_NAME[lang]} speaker, clear pronunciation, natural pace`;
+  let busy = false;
+  for (const model of [...new Set([Deno.env.get("GEMINI_TTS_MODEL"), "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"].filter(Boolean))] as string[]) {
+    const a = await gPost(key, "interactions", {
+      model, input: [{ type: "user_input", content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style }] }] }],
+      response_format: { type: "audio" }, generation_config: { speech_config: [{ voice }] },
+    });
+    if (a.bad) return { error: "bad_key" };
+    let au = a.ok ? findAudio(a.d) : null;
+    if (!au && a.status !== 429) {
+      const g = await gPost(key, `models/${model}:generateContent`, {
+        contents: [{ role: "user", parts: [{ text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+      });
+      au = g.ok ? findAudio(g.d) : null;
+      if (g.status === 429) busy = true;
+    }
+    if (a.status === 429) busy = true;
+    if (au) return { audio: au.data, mime: au.mime, model };
+  }
+  return { error: busy ? "busy" : "provider" };
+}
+async function stt(b: Record<string, unknown>) {
+  const key = Deno.env.get("GEMINI_API_KEY");
+  if (!key) return { error: "no_key" };
+  const audio = str(b.audio, 6000000), mime = str(b.mime, 60).split(";")[0] || "audio/webm", lang = LANG_NAME[str(b.lang, 4)] ? str(b.lang, 4) : "";
+  if (audio.length < 500 || !/^audio\/[a-z0-9.+-]+$/.test(mime)) return { error: "bad_input" };
+  const q = await rpc("ustod_ai_quota", { p_token: str(b.token, 100), p_limit: DAILY_AI * 2 });
+  if (q?.error) return q;
+  const prompt = "Write down exactly what this person says. They are a language learner from Tajikistan or Uzbekistan and speak Tajik, Uzbek or English, sometimes mixed" +
+    (lang ? `; most likely ${LANG_NAME[lang]} here` : "") +
+    ". Tajik: standard Cyrillic Tajik spelling with ғ ӣ қ ӯ ҳ ҷ, never Persian script and never Russian translation. Uzbek: Latin script with oʻ gʻ sh ch. English: normal spelling, and keep the learner's grammar mistakes exactly as spoken. Do not translate, correct, answer or add anything. If there is no speech, return an empty string." +
+    ' Reply with JSON only: {"text": "...", "lang": "tj" | "uz" | "en"}';
+  let busy = false;
+  for (const model of [...new Set([Deno.env.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean))] as string[]) {
+    const r = await gPost(key, `models/${model}:generateContent`, {
+      contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: audio } }] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 2048, responseMimeType: "application/json" },
+    });
+    if (r.bad) return { error: "bad_key" };
+    if (!r.ok) { if (r.status === 429) busy = true; continue; }
+    const parts = r.d?.candidates?.[0]?.content?.parts || [];
+    const v = parseJson(parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("")) as { text?: string; lang?: string } | null;
+    if (v && typeof v.text === "string") return { text: v.text.trim(), lang: v.lang || lang || null, model };
+  }
+  return { error: busy ? "busy" : "provider" };
+}
+
 async function ai(b: Record<string, unknown>) {
   const msgs = cleanMessages(b);
   if (!msgs) return { error: "bad_input" };
@@ -125,7 +208,7 @@ Deno.serve(async (req) => {
   try {
     switch (str(b.action, 30)) {
       case "status":
-        return j({ ok: true, ai: Deno.env.get("ANTHROPIC_API_KEY") ? "claude" : Deno.env.get("GEMINI_API_KEY") ? "gemini" : null });
+        return j({ ok: true, ai: Deno.env.get("ANTHROPIC_API_KEY") ? "claude" : Deno.env.get("GEMINI_API_KEY") ? "gemini" : null, voice: !!Deno.env.get("GEMINI_API_KEY") });
       case "register":
         return j(await rpc("ustod_register", { p_username: str(b.username, 40), p_name: str(b.name, 60), p_password: str(b.password, 100), p_lang: str(b.lang, 4) }));
       case "login":
@@ -144,6 +227,10 @@ Deno.serve(async (req) => {
         return j(await rpc("ustod_set_profile", { p_token: t, p_name: str(b.name, 60), p_lang: str(b.lang, 4) }));
       case "ai":
         return j(await ai(b));
+      case "tts":
+        return j(await tts(b));
+      case "stt":
+        return j(await stt(b));
       default:
         return j({ error: "unknown_action" }, 400);
     }

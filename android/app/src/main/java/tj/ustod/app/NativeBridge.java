@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -30,8 +31,8 @@ public class NativeBridge implements TextToSpeech.OnInitListener {
     private final Activity act;
     private final WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private TextToSpeech tts;
-    private boolean ttsReady = false;
+    private volatile TextToSpeech tts;
+    private volatile boolean ttsReady = false;
     private String pendingId, pendingJson;
     private float pendingRate = 1f;
     private SpeechRecognizer recognizer;
@@ -149,6 +150,30 @@ public class NativeBridge implements TextToSpeech.OnInitListener {
             if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) return l;
         }
         return null;
+    }
+
+    /** True when the phone has a voice for this language ("tg", "uz", "tr", "ru", "en"). */
+    @JavascriptInterface
+    public boolean hasVoice(String lang) {
+        TextToSpeech t = tts;
+        if (t == null || !ttsReady) return lang.equals("en");
+        try {
+            return t.isLanguageAvailable(Locale.forLanguageTag(lang)) >= TextToSpeech.LANG_AVAILABLE;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void setBars(String top, String bottom, boolean topLight, boolean bottomLight) {
+        ui.post(() -> {
+            try {
+                if (act instanceof MainActivity) {
+                    ((MainActivity) act).setBars(Color.parseColor(top), Color.parseColor(bottom), topLight, bottomLight);
+                }
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     @JavascriptInterface
