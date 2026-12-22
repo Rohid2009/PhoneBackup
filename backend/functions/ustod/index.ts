@@ -1,6 +1,6 @@
 // «Устод» — one edge function for accounts, progress sync, weekly league and the AI teacher.
 // Secrets (set them in Supabase → Edge Functions → Secrets):
-//   GEMINI_API_KEY    — Google AI Studio key (free tier)          [used when no Claude key]
+//   GEMINI_API_KEY    — Google AI Studio key (free tier); the owner can also type it inside the app (kept in Vault)
 //   ANTHROPIC_API_KEY — Claude API key (paid, better quality)     [used first when present]
 //   GEMINI_MODEL / ANTHROPIC_MODEL / AI_DAILY_LIMIT               [optional]
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -22,6 +22,30 @@ async function rpc(fn: string, args: Record<string, unknown>) {
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(error.message);
   return data;
+}
+
+// Gemini key: the secret if it is set, otherwise the one the owner typed in the app
+let keyAt = 0, keyVal = "";
+async function geminiKey(): Promise<string> {
+  const env = Deno.env.get("GEMINI_API_KEY");
+  if (env) return env;
+  if (keyVal && Date.now() - keyAt < 60000) return keyVal;
+  keyVal = String((await rpc("ustod_get_key", {})) || "");
+  keyAt = Date.now();
+  return keyVal;
+}
+async function setKey(b: Record<string, unknown>) {
+  const token = str(b.token, 100), key = str(b.key, 400).trim();
+  const c = await rpc("ustod_claim_owner", { p_token: token, p_code: str(b.code, 20) });
+  if (c?.error) return c;
+  if (!/^[\x21-\x7e]{20,400}$/.test(key)) return { error: "bad_key" };
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(20000) });
+  await r.body?.cancel();
+  if (r.status === 400 || r.status === 401 || r.status === 403) return { error: "bad_key" };
+  if (!r.ok && r.status !== 429) return { error: "provider", status: r.status };
+  const s = await rpc("ustod_set_key", { p_token: token, p_key: key });
+  if (!s?.error) { keyVal = key; keyAt = Date.now(); }
+  return s;
 }
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -129,7 +153,7 @@ async function gPost(key: string, path: string, body: unknown, ms = 45000) {
   return { ok: false, status: r.status, bad: (r.status === 401 || r.status === 403 || r.status === 400) && /API key|API_KEY/i.test(t) };
 }
 async function tts(b: Record<string, unknown>) {
-  const key = Deno.env.get("GEMINI_API_KEY");
+  const key = await geminiKey();
   if (!key) return { error: "no_key" };
   const text = str(b.text, 900).trim(), lang = LANG_NAME[str(b.lang, 4)] ? str(b.lang, 4) : "tj";
   if (!text) return { error: "bad_input" };
@@ -158,7 +182,7 @@ async function tts(b: Record<string, unknown>) {
   return { error: busy ? "busy" : "provider" };
 }
 async function stt(b: Record<string, unknown>) {
-  const key = Deno.env.get("GEMINI_API_KEY");
+  const key = await geminiKey();
   if (!key) return { error: "no_key" };
   const audio = str(b.audio, 6000000), mime = str(b.mime, 60).split(";")[0] || "audio/webm", lang = LANG_NAME[str(b.lang, 4)] ? str(b.lang, 4) : "";
   if (audio.length < 500 || !/^audio\/[a-z0-9.+-]+$/.test(mime)) return { error: "bad_input" };
@@ -186,7 +210,7 @@ async function stt(b: Record<string, unknown>) {
 async function ai(b: Record<string, unknown>) {
   const msgs = cleanMessages(b);
   if (!msgs) return { error: "bad_input" };
-  const ck = Deno.env.get("ANTHROPIC_API_KEY"), gk = Deno.env.get("GEMINI_API_KEY");
+  const ck = Deno.env.get("ANTHROPIC_API_KEY"), gk = await geminiKey();
   if (!ck && !gk) return { error: "no_key" };
   const q = await rpc("ustod_ai_quota", { p_token: str(b.token, 100), p_limit: DAILY_AI });
   if (q?.error) return q;
@@ -207,8 +231,12 @@ Deno.serve(async (req) => {
   const t = str(b.token, 100);
   try {
     switch (str(b.action, 30)) {
-      case "status":
-        return j({ ok: true, ai: Deno.env.get("ANTHROPIC_API_KEY") ? "claude" : Deno.env.get("GEMINI_API_KEY") ? "gemini" : null, voice: !!Deno.env.get("GEMINI_API_KEY") });
+      case "status": {
+        const g = await geminiKey();
+        return j({ ok: true, ai: Deno.env.get("ANTHROPIC_API_KEY") ? "claude" : g ? "gemini" : null, voice: !!g });
+      }
+      case "set_key":
+        return j(await setKey(b));
       case "register":
         return j(await rpc("ustod_register", { p_username: str(b.username, 40), p_name: str(b.name, 60), p_password: str(b.password, 100), p_lang: str(b.lang, 4) }));
       case "login":

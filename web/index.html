@@ -109,6 +109,7 @@ main{width:100%;max-width:1120px;margin:0 auto;padding:16px 16px 104px}
 
 <section id="v-me" class="view hide">
  <div class="mehead" id="mehead"></div>
+ <div id="keycard"></div>
  <div class="metiles" id="metiles"></div>
  <div class="megrid"><div class="card" id="league"></div><div class="card" id="mesets"></div></div>
 </section>
@@ -505,6 +506,7 @@ body.hero .top{transition:background .2s}
 .plland{margin:calc(-16px - env(safe-area-inset-top)) -18px 0;height:300px;position:relative;background:linear-gradient(0deg,var(--bg) 0,transparent 42%),var(--l) center 60%/cover;flex:none}.plland .gem{position:absolute;left:18px;bottom:8px;width:124px;height:124px;filter:drop-shadow(0 12px 22px rgba(9,13,54,.45));animation:up .6s .1s cubic-bezier(.2,1.400,.4,1) backwards}.plname{padding:4px 0 16px}.plname h2{font-size:38px;margin:0 0 4px}.plname p{margin:0;color:var(--mut)}
 #v-lesson .tj{background:color-mix(in srgb,var(--card) 58%,var(--bg))}#v-lesson .verd.no{background:color-mix(in srgb,var(--pom) 26%,var(--card))}
 @media(min-width:900px){#v-words{max-width:560px;margin-inline:auto;width:100%}}
+#keycard{margin-top:12px}.keyc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;align-items:center;padding:0 16px 16px 0;overflow:hidden}.keyc .pic{height:118px;object-fit:cover;background:#171e63}.keyc h3{margin:12px 0 4px}.keyc p{margin:0;font-size:14.500px}.keyc .b1{grid-column:1/-1;margin:8px 0 0 16px;width:auto}
 </style>
 
 <script src="three.min.js"></script>
@@ -601,7 +603,7 @@ const NATIVE=window.UstodNative||null;
 const INCLAUDE=!!(window.claude&&window.claude.use);
 const PLATFORM=NATIVE?'android':INCLAUDE?'claude':'web';
 const BACKEND='https://ohglwbggsjicpcjmtimr.supabase.co/functions/v1/ustod';
-const APPVER='3.1';
+const APPVER='3.2';
 const T=(tj,uz)=>S.lang==='uz'?uz:tj;
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('ustod-acc')||'null')}catch(e){}
 function setAcc(a){ACC=a;try{a?localStorage.setItem('ustod-acc',JSON.stringify(a)):localStorage.removeItem('ustod-acc')}catch(e){}}
@@ -656,11 +658,11 @@ function bars(){if(!NATIVE||!NATIVE.setBars)return;try{const px=c=>{const m=c.ma
  const lum=h=>hex(h).reduce((a,x,i)=>a+x*[.3,.59,.11][i],0)>140;NATIVE.setBars(t,b,lum(t),lum(b))}catch(e){}}
 let scd=false;addEventListener('scroll',()=>{const n=scrollY>(route==='map'?300:150);if(n!==scd||n!==document.body.classList.contains('scrolled')){scd=n;document.body.classList.toggle('scrolled',n);bars()}},{passive:true});
 document.addEventListener('click',()=>setTimeout(bars,120));addEventListener('hashchange',()=>setTimeout(bars,160));try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(bars,60))}catch(e){}[300,1800].forEach(t=>setTimeout(bars,t));
-async function bootAccount(){if(INCLAUDE)return;api('status').then(d=>{aiStat=d.ai||'none';AIV=!!d.voice;if(route==='talk')drawTLang()}).catch(()=>{});if(!ACC)return;try{const d=await api('me');if(d.error)return;if(d.user)setAcc({token:ACC.token,user:d.user});
+async function bootAccount(){if(INCLAUDE)return;api('status').then(d=>{aiStat=d.ai||'none';AIV=!!d.voice;if(route==='talk')drawTLang();if(route==='me')drawSettings()}).catch(()=>{});if(!ACC)return;try{const d=await api('me');if(d.error)return;if(d.user)setAcc({token:ACC.token,user:d.user});
  if(d.state&&(d.state.xp||0)>(S.xp||0))adoptState(d.state);else if((S.xp||0)>((d.state&&d.state.xp)||0))syncUp();if(route==='me')renderMe()}catch(e){}}
 
 const noAI='Устод (сунъӣ зеҳн) дар ин ҷо дастрас нест. Саҳифаро дар claude.ai кушо ва ба «Ask Claude» иҷозат деҳ.';
-function aiErr(e){const c=e&&e.code;return c==='rate_limited'?T('Каме интизор шав ва боз кӯшиш кун.','Biroz kut va yana urinib koʻr.'):c==='not_granted'?T('Иҷозати сунъӣ зеҳн дода нашуд.','Sunʼiy intellektga ruxsat berilmadi.'):c==='auth'?T('Барои Устод аввал ворид шав: «Ман» → «Ворид шудан».','Ustoz uchun avval kir: «Men» → «Kirish».'):c==='limit'?T('Лимити имрӯзаи Устод тамом шуд. Фардо боз биё!','Ustozning bugungi limiti tugadi. Ertaga yana kel!'):c==='no_key'?T('Сервер ҳоло калиди зеҳни сунъӣ надорад.','Serverda hali sunʼiy intellekt kaliti yoʻq.'):c==='bad_key'?T('Калиди зеҳни сунъӣ дар сервер нодуруст аст.','Serverdagi kalit notoʻgʻri.'):c==='offline'?T('Интернет нест. Луғат ва ҳилаҳои грамматика бе интернет ҳам кор мекунанд.','Internet yoʻq. Lugʻat va grammatika nayranglari internetsiz ham ishlaydi.'):T('Устод ҷавоб дода натавонист. Боз як бор кӯшиш кун.','Ustoz javob bera olmadi. Yana bir bor urinib koʻr.')}
+function aiErr(e){const c=e&&e.code;if(c==='no_key'&&PLATFORM!=='claude')setTimeout(()=>{location.hash='me'},900);return c==='rate_limited'?T('Каме интизор шав ва боз кӯшиш кун.','Biroz kut va yana urinib koʻr.'):c==='not_granted'?T('Иҷозати сунъӣ зеҳн дода нашуд.','Sunʼiy intellektga ruxsat berilmadi.'):c==='auth'?T('Барои Устод аввал ворид шав: «Ман» → «Ворид шудан».','Ustoz uchun avval kir: «Men» → «Kirish».'):c==='limit'?T('Лимити имрӯзаи Устод тамом шуд. Фардо боз биё!','Ustozning bugungi limiti tugadi. Ertaga yana kel!'):c==='no_key'?T('Аввал калиди Gemini-ро дар «Ман» гузор.','Avval «Men»da Gemini kalitini qoʻy.'):c==='bad_key'?T('Калиди зеҳни сунъӣ дар сервер нодуруст аст.','Serverdagi kalit notoʻgʻri.'):c==='offline'?T('Интернет нест. Луғат ва ҳилаҳои грамматика бе интернет ҳам кор мекунанд.','Internet yoʻq. Lugʻat va grammatika nayranglari internetsiz ham ishlaydi.'):T('Устод ҷавоб дода натавонист. Боз як бор кӯшиш кун.','Ustoz javob bera olmadi. Yana bir bor urinib koʻr.')}
 function setTalk(on){document.querySelectorAll('.orbbox').forEach(o=>{o.classList.toggle('o-talk',!!on);if(on)o.classList.remove('o-think')})}
 /* ---------- voices: English, Uzbek and Tajik everywhere ---------- */
 const TJL={'а':'a','б':'b','в':'v','г':'g','ғ':'gʻ','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','ӣ':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ӯ':'oʻ','ф':'f','х':'x','ҳ':'h','ч':'ch','ҷ':'j','ш':'sh','ъ':'ʼ','э':'e','ю':'yu','я':'ya','ь':'','ы':'i','ц':'ts','щ':'sh'};
@@ -1652,7 +1654,16 @@ function drawLeague(){const b=$('league');if(!b)return;
 async function addFriend(){const v=($('fuser').value||'').trim().replace(/^@/,'');if(!v)return;try{const d=await api('add_friend',{username:v});
  if(d.error)toast(d.error==='no_user'?T('Чунин корбар ёфт нашуд.','Bunday foydalanuvchi topilmadi.'):d.error==='self'?T('Ин худат ҳастӣ :)','Bu oʻzing :)'):T('Илова нашуд.','Qoʻshilmadi.'));
  else{toast(T('Дӯст илова шуд: ','Doʻst qoʻshildi: ')+d.friend.name);LG=null;lgTab='fr';loadLeague()}}catch(e){toast(aiErr(e))}}
-function drawSettings(){const b=$('mesets');if(!b)return;const th=document.documentElement.dataset.theme||'auto';let rem=null;try{rem=JSON.parse(localStorage.getItem('ustod-rem')||'null')}catch(e){}
+/* the owner puts the Gemini key right here; it goes to our server over https and is kept encrypted there */
+let keyForm=false,keyBusy=false;
+function drawKey(){const e=$('keycard');if(!e)return;const own=!!(ACC&&ACC.user&&ACC.user.owner);if(PLATFORM==='claude'||(aiStat!=='none'&&!(own&&keyForm))){e.innerHTML='';return}
+ if(!keyForm){e.innerHTML=`<div class="card keyc">${pic('k-tricks')}<div><h3>${T('Устод калид интизор аст','Ustoz kalit kutyapti')}</h3><p class="mut">${T('Калиди Gemini-ро гузор, то Устод дарс диҳад ва гап занад. Ин ройгон аст.','Gemini kalitini qoʻy, shunda Ustoz dars beradi va gapiradi. Bu bepul.')}</p></div><button class="b1 wide" data-act="keyopen">${T('Калидро гузор','Kalitni qoʻy')}</button></div>`;return}
+ e.innerHTML=`<div class="card"><h3>${T('Калиди Gemini','Gemini kaliti')}</h3><form id="keyf" class="authf" autocomplete="off">${own?'':`<label>${T('Рамзи соҳиб (6 рақам)','Egasi kodi (6 raqam)')}<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off"></label>`}<label>${T('Калид','Kalit')}<input name="key" type="password" required minlength="20" maxlength="400" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${T('Ин ҷо гузор (Paste)','Shu yerga qoʻy (Paste)')}"></label><p class="err" id="keyerr" role="alert"></p><button class="b1 wide" type="submit"${keyBusy?' disabled':''}>${T('Санҷида нигоҳ дор','Tekshirib saqla')}</button></form><button class="lnk" data-act="keyget">${T('Калидро аз куҷо гирам?','Kalitni qayerdan olaman?')}</button></div>`}
+async function submitKey(f){if(keyBusy)return;const er=m=>{const x=$('keyerr');if(x)x.textContent=m},bt=f.querySelector('[type=submit]');keyBusy=true;bt.disabled=true;bt.textContent=T('Месанҷам…','Tekshiryapman…');er('');let d;
+ try{d=await api('set_key',{code:f.code?f.code.value.trim():'',key:f.key.value.trim()})}catch(e){d={error:e.code||'server'}}keyBusy=false;
+ if(d.ok){f.key.value='';if(ACC&&ACC.user){ACC.user.owner=true;setAcc(ACC)}aiStat='gemini';AIV=true;keyForm=false;srvOff=0;renderMe();burst();toast(T('Калид кор мекунад. Устод тайёр аст!','Kalit ishlayapti. Ustoz tayyor!'));sayLines([{text:T('Салом! Ман Устод ҳастам. Акнун дарсро сар мекунем.','Salom! Men Ustozman. Endi darsni boshlaymiz.'),lang:S.lang==='uz'?'uz':'tj'}]);return}
+ bt.disabled=false;bt.textContent=T('Санҷида нигоҳ дор','Tekshirib saqla');er(d.error==='bad_code'?T('Рамзи соҳиб нодуруст аст.','Egasi kodi notoʻgʻri.'):d.error==='locked'?T('Рамз аллакай истифода шудааст ё қулф аст. Рамзи нав лозим.','Kod ishlatilgan yoki qulflangan. Yangi kod kerak.'):d.error==='bad_key'?T('Google ин калидро қабул накард. Онро пурра нусхабардорӣ кун.','Google bu kalitni qabul qilmadi. Uni toʻliq nusxala.'):d.error==='offline'?T('Интернет нест.','Internet yoʻq.'):d.error==='auth'?T('Аввал ворид шав.','Avval kir.'):T('Сервер ҷавоб надод. Боз кӯшиш кун.','Server javob bermadi. Yana urinib koʻr.'))}
+function drawSettings(){drawKey();const b=$('mesets');if(!b)return;const th=document.documentElement.dataset.theme||'auto';let rem=null;try{rem=JSON.parse(localStorage.getItem('ustod-rem')||'null')}catch(e){}
  const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-${act}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
  b.innerHTML=`<h3>${T('Танзимот','Sozlamalar')}</h3>
  <div class="set"><span>${T('Забони барнома','Ilova tili')}</span>${seg('setlang',S.lang,[['tj','Тоҷикӣ'],['uz','Oʻzbekcha']])}</div>
@@ -1660,7 +1671,7 @@ function drawSettings(){const b=$('mesets');if(!b)return;const th=document.docum
  <div class="set"><span>${T('Суръати овози Устод','Ustoz ovozi tezligi')}</span><input type="range" id="rate" min="0.7" max="1.3" step="0.05" value="${RATE}" aria-label="${T('Суръати овоз','Ovoz tezligi')}"></div>
  <div class="set"><span>${T('Садоҳо','Tovushlar')}</span>${seg('setsnd',SND?'1':'0',[['1',T('Фаъол','Yoqilgan')],['0',T('Хомӯш','Oʻchiq')]])}</div>
  ${NATIVE?`<div class="set"><span>${T('Ёдраскунии ҳаррӯза','Kunlik eslatma')}</span><div class="row"><input type="time" id="remt" value="${esc(rem&&rem.t||'19:00')}"><button class="${rem?'b2':'b1'}" data-act="remind">${rem?T('Хомӯш кун','Oʻchirish'):T('Фаъол кун','Yoqish')}</button></div></div>`:''}
- ${PLATFORM!=='claude'?`<div class="set"><span>${T('Зеҳни сунъӣ','Sunʼiy intellekt')}</span><span class="mut">${aiStat==='gemini'?'Google Gemini':aiStat==='claude'?'Claude':aiStat==='none'?T('Калид ҳанӯз гузошта нашудааст','Kalit hali qoʻyilmagan'):aiStat==='off'?T('Сервер дастрас нест','Server mavjud emas'):'…'}</span></div>`:''}
+ ${PLATFORM!=='claude'?`<div class="set"><span>${T('Зеҳни сунъӣ','Sunʼiy intellekt')}</span><span class="mut">${aiStat==='gemini'?'Google Gemini'+(ACC&&ACC.user&&ACC.user.owner?` <button class="micl" data-act="keyopen">${T('Иваз кун','Almashtir')}</button>`:''):aiStat==='claude'?'Claude':aiStat==='none'?T('Калид ҳанӯз гузошта нашудааст','Kalit hali qoʻyilmagan'):aiStat==='off'?T('Сервер дастрас нест','Server mavjud emas'):'…'}</span></div>`:''}
  <p class="mut" style="margin:10px 0 0">«${T('Устод','Ustoz')}» ${APPVER} · ${PLATFORM==='android'?'Android':PLATFORM==='claude'?'Claude':'Web'}</p>`}
 function setTheme(v){if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{localStorage.setItem('ustod-theme',v)}catch(e){}}
 try{const th=localStorage.getItem('ustod-theme');if(th&&th!=='auto')document.documentElement.dataset.theme=th}catch(e){}
@@ -1856,6 +1867,8 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
   case 'login':openAuth('login');break;
   case 'logout':logout();break;
   case 'authclose':closeAuth();break;
+  case 'keyopen':keyForm=true;if(!ACC){openAuth('signup');break}drawKey();break;
+  case 'keyget':if(NATIVE)location.href='https://aistudio.google.com/apikey';else window.open('https://aistudio.google.com/apikey','_blank');break;
   case 'addfriend':addFriend();break;
   case 'lgreload':LG=null;loadLeague();break;
   case 'remind':toggleReminder();break;
@@ -1907,7 +1920,7 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
  }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G){closeGame();return}if(e.key==='Escape'&&!$('auth').classList.contains('hide')){closeAuth();return}if(e.key==='Enter'&&!e.shiftKey){if(e.target.id==='ans'){e.preventDefault();tSend(e.target.value)}else if(e.target.id==='tmsg'){e.preventDefault();kSend()}else if(e.target.id==='spin'){e.preventDefault();const t=e.target.value.trim();if(t&&RUN&&!RUN.busy){RUN.chat.push({r:'s',t});spTurn()}}}
  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-lvl]')){e.preventDefault();e.target.closest('[data-lvl]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();submitAuth(e.target)}});
+document.addEventListener('submit',e=>{if(e.target.id==='keyf'){e.preventDefault();submitKey(e.target);return}if(e.target.id==='authf'){e.preventDefault();submitAuth(e.target)}});
 document.addEventListener('change',e=>{if(e.target.id==='tlive'){S.live=e.target.checked;save();return}if(e.target.id==='tauto'&&!e.target.checked)hush();if(e.target.id==='rate'){RATE=clamp(+e.target.value,.7,1.3);try{localStorage.setItem('ustod-rate',String(RATE))}catch(x){}say(T('Салом! Ман Устоди ту ҳастам.','Salom! Men sening Ustozingman.'),1,S.lang==='uz'?'uz':'tj')}});
 document.addEventListener('input',e=>{if(e.target.id==='wtext'){RUN.draft=e.target.value;$('wc').textContent=wcount(e.target.value)+' калима'}if(e.target.id==='hwtext'&&S.hw){S.hw.draft=e.target.value;save()}});
 const ro=new ResizeObserver(()=>{if(M3.on)return;const w=$('map').clientWidth;if(route==='map'&&Math.abs(w-mapW)>20)drawMap()});ro.observe($('map'));

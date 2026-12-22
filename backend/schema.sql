@@ -210,3 +210,50 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to service_role', f);
   end loop;
 end $$;
+
+-- ===== 3.2: the owner types the Gemini key inside the app; it is kept in Supabase Vault =====
+alter table public.users add column if not exists is_owner boolean not null default false;
+create table if not exists public.owner_claim (
+  id smallint primary key default 1 check (id = 1),
+  code_hash text not null, tries integer not null default 0, used_at timestamptz);
+alter table public.owner_claim enable row level security;
+revoke all on public.owner_claim from public, anon, authenticated;
+create or replace function public.ustod_user_json(p_uid uuid) returns jsonb language sql stable set search_path = '' as
+$$ select jsonb_build_object('id', u.id, 'username', u.username, 'name', u.name, 'lang', u.lang, 'owner', u.is_owner)
+   from public.users u where u.id = p_uid $$;
+create or replace function public.ustod_claim_owner(p_token text, p_code text) returns jsonb
+language plpgsql volatile set search_path = '' as
+$$ declare uid uuid := public.ustod_auth(p_token); c public.owner_claim;
+begin
+  if uid is null then return jsonb_build_object('error','auth'); end if;
+  if (select is_owner from public.users where id = uid) then return jsonb_build_object('ok', true); end if;
+  select * into c from public.owner_claim where id = 1 for update;
+  if c.id is null or c.used_at is not null or c.tries >= 10 then return jsonb_build_object('error','locked'); end if;
+  if c.code_hash <> extensions.crypt(coalesce(trim(p_code), ''), c.code_hash) then
+    update public.owner_claim set tries = tries + 1 where id = 1;
+    return jsonb_build_object('error','bad_code'); end if;
+  update public.owner_claim set used_at = now() where id = 1;
+  update public.users set is_owner = true where id = uid;
+  return jsonb_build_object('ok', true);
+end $$;
+create or replace function public.ustod_set_key(p_token text, p_key text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as
+$$ declare uid uuid := public.ustod_auth(p_token); sid uuid;
+begin
+  if uid is null then return jsonb_build_object('error','auth'); end if;
+  if not (select is_owner from public.users where id = uid) then return jsonb_build_object('error','not_owner'); end if;
+  if p_key is null or char_length(p_key) not between 20 and 400 then return jsonb_build_object('error','bad_key'); end if;
+  select id into sid from vault.secrets where name = 'gemini_api_key';
+  if sid is null then perform vault.create_secret(p_key, 'gemini_api_key');
+  else perform vault.update_secret(sid, p_key); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+create or replace function public.ustod_get_key() returns text
+language sql stable security definer set search_path = '' as
+$$ select decrypted_secret from vault.decrypted_secrets where name = 'gemini_api_key' limit 1 $$;
+do $$ declare f text; begin
+  foreach f in array array['ustod_user_json(uuid)','ustod_claim_owner(text,text)','ustod_set_key(text,text)','ustod_get_key()'] loop
+    execute format('revoke all on function public.%s from public, anon, authenticated', f);
+    execute format('grant execute on function public.%s to service_role', f);
+  end loop;
+end $$;
