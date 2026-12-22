@@ -428,6 +428,7 @@ main{view-transition-name:main;padding-top:12px}
 .metiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}@media(min-width:760px){.metiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .metile{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:center;padding:15px;border-radius:18px;background:var(--card);color:var(--ink);text-decoration:none}.metile svg{width:26px;height:26px;color:var(--lapis)}.metile b{font:700 16px Geologica,sans-serif;letter-spacing:-.02em}.metile span{grid-column:1/-1;font-size:13.500px;color:var(--mut);line-height:1.35}
 .set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.set>span:first-child{font-weight:600}.set input[type=range]{width:min(200px,100%);accent-color:var(--gold)}
+.upd{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:#fff;color:#14184a;font-weight:600;box-shadow:0 10px 30px #0006}.upd .b1{padding:10px 16px}
 .lgl{list-style:none;margin:12px 0 6px;padding:0;display:grid;gap:2px}.lgl li{display:grid;grid-template-columns:28px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:14px}.lgl li.me{background:var(--tint);box-shadow:inset 5px 0 0 var(--gold)}.lgl .rk{font:800 16px Geologica,sans-serif;text-align:center;color:var(--mut)}.rk.g1{color:var(--gold)!important}.rk.g2{color:light-dark(#6d76a8,#dfe4ff)!important}.rk.g3{color:light-dark(#a85f22,#eba873)!important}.lgl .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 14px Geologica,sans-serif;background:var(--gc,var(--gem));color:#0a0e3a}.lgl .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl .nm small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl .xp{font:700 15px Geologica,sans-serif;font-variant-numeric:tabular-nums}
 .lgempty{text-align:left}.cup3d{display:none}.addf{display:flex;gap:8px;margin-top:10px}.addf input{flex:1}
 /* sheets */
@@ -603,7 +604,7 @@ const NATIVE=window.UstodNative||null;
 const INCLAUDE=!!(window.claude&&window.claude.use);
 const PLATFORM=NATIVE?'android':INCLAUDE?'claude':'web';
 const BACKEND='https://ohglwbggsjicpcjmtimr.supabase.co/functions/v1/ustod';
-const APPVER='3.2';
+const APPVER='3.3';
 const T=(tj,uz)=>S.lang==='uz'?uz:tj;
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('ustod-acc')||'null')}catch(e){}
 function setAcc(a){ACC=a;try{a?localStorage.setItem('ustod-acc',JSON.stringify(a)):localStorage.removeItem('ustod-acc')}catch(e){}}
@@ -613,7 +614,7 @@ async function api(action,body){if(INCLAUDE)throw {code:'offline'};let r;
  if(d.error==='auth'&&ACC&&action!=='login'&&action!=='register'){setAcc(null);setTimeout(()=>{renderStats();if(route==='me')renderMe()},0)}
  return d}
 const BSAMPLE={json:async input=>{if(!ACC){setTimeout(()=>openAuth('signup',true),0);throw {code:'auth'}}
- const messages=typeof input==='string'?[{role:'user',content:input}]:input;const d=await api('ai',{messages,json:true});
+ const messages=typeof input==='string'?[{role:'user',content:input}]:input;const d=await api('ai',{messages,json:true,fast:route==='talk'});
  if(d.error)throw {code:d.error==='busy'?'rate_limited':d.error==='auth'?'auth':d.error};return d.json||{}}};
 /* events coming back from the Android app */
 const NEV={};window.__ustodNative=function(type,data){try{if(typeof data==='string')data=JSON.parse(data)}catch(e){}(NEV[type]||[]).forEach(f=>{try{f(data||{})}catch(e){}})};
@@ -652,6 +653,8 @@ async function syncUp(force){if(!ACC||INCLAUDE)return;if(syncing){syncAgain=true
 function adoptState(st){if(!st||typeof st!=='object')return;const lang=S.lang;S=Object.assign(fresh(),st);if(!st.lang)S.lang=lang;try{localStorage.setItem('ustod',JSON.stringify(S))}catch(e){}queue=[];renderAll();toast(T('Прогресси ту аз сервер гирифта шуд.','Progressing serverdan olindi.'))}
 async function afterAuth(d){setAcc({token:d.token,user:d.user});if(d.user&&d.user.lang&&d.user.lang!==S.lang&&!d.state){}
  if(d.state&&(d.state.xp||0)>(S.xp||0))adoptState(d.state);else syncUp(true);renderStats();if(route==='me')renderMe()}
+/* a new version of the app downloads itself; the learner only sees a small bar */
+onN('update',d=>{if($('upd'))return;const u=document.createElement('div');u.id='upd';u.className='upd';u.innerHTML=`<span>${T('Нусхаи нав омода шуд','Yangi versiya tayyor')}</span><button class="b1" data-act="updnow">${T('Нав кардан','Yangilash')}</button>`;document.body.appendChild(u)});
 /* phone status and navigation bars take the colour of the screen under them */
 function bars(){if(!NATIVE||!NATIVE.setBars)return;try{const px=c=>{const m=c.match(/[\d.]+/g).map(Number);return '#'+m.slice(0,3).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},bg=e=>px(getComputedStyle(e).backgroundColor),vis=i=>{const e=$(i);return e&&!e.classList.contains('hide')};
  let t=bg(document.body),b=bg(document.querySelector('nav'));if(vis('welcome'))t=b='#0c1145';else if(vis('place'))b=t;else if(vis('game'))b=t;else if(route==='map'&&M3.on&&scrollY<200)t='#060a2c';else if(['lesson','exam'].includes(route)&&scrollY<150&&innerWidth<900)t=['#15395d','#1f3d50','#0c1048','#331a42','#43334f','#0c1230'][S.level];
@@ -690,16 +693,33 @@ const srvVoice=()=>!INCLAUDE&&AIV&&ACC&&Date.now()>srvOff;
 function b64Blob(b,m){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
  if(/l16|pcm/i.test(m)){const r=+(/rate=(\d+)/.exec(m)||[])[1]||24000,h=new DataView(new ArrayBuffer(44)),w=(o,x)=>{for(let i=0;i<4;i++)h.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+a.length,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,r,true);h.setUint32(28,r*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,a.length,true);return new Blob([h.buffer,a],{type:'audio/wav'})}
  return new Blob([a],{type:m.split(';')[0]||'audio/wav'})}
-async function srvFetch(text,lang){const k=lang+'|'+text;if(SVC.has(k))return SVC.get(k);const d=await api('tts',{text:text.slice(0,900),lang});
- if(!d.audio){srvOff=Date.now()+(d.error==='busy'||d.error==='limit'?6e5:18e5);throw {code:d.error||'server'}}
- const u=URL.createObjectURL(b64Blob(d.audio,d.mime||'audio/wav'));SVC.set(k,u);if(SVC.size>24){const f=SVC.keys().next().value;URL.revokeObjectURL(SVC.get(f));SVC.delete(f)}return u}
-function srvPlay(u,rate){return new Promise(res=>{srvAu=new Audio(u);srvAu.playbackRate=clamp(rate||1,.7,1.3);setTalk(true);const end=ok=>{setTalk(false);res(ok)};srvAu.onended=()=>end(true);srvAu.onerror=()=>end(false);srvAu.onpause=()=>{if(srvAu&&!srvAu.ended)end(true)};srvAu.play().catch(()=>end(false))})}
+/* the teacher's voice comes as a stream and starts with its first sound; what was heard once is kept */
+const MU=new Float32Array(256).map((_,i)=>{const u=~i&255,t=((((u&15)<<3)+132)<<((u&112)>>4))-132;return (u&128?-t:t)/32768});
+function srvOpen(text,lang){const k=lang+'|'+text;if(SVC.has(k)){const o=SVC.get(k);SVC.delete(k);SVC.set(k,o);return o}
+ const o={c:[],done:false,err:null,on:null};SVC.set(k,o);if(SVC.size>24)SVC.delete(SVC.keys().next().value);const wake=()=>{if(o.on)o.on()};
+ (async()=>{try{const r=await fetch(BACKEND,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'tts',token:ACC&&ACC.token||'',text:text.slice(0,900),lang,stream:true})});
+   if((r.headers.get('content-type')||'').includes('json')||!r.body){const d=await r.json().catch(()=>({}));throw {code:d.error||'server'}}
+   const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;if(value&&value.length){o.c.push(value);wake()}}
+   if(!o.c.length)throw {code:'server'}}
+  catch(e){o.err=e;if(SVC.get(k)===o)SVC.delete(k);const c=e&&e.code;if(!o.c.length)srvOff=Date.now()+(c==='busy'||c==='limit'?6e5:c?12e4:15e3)}
+  o.done=true;wake()})();return o}
+let VCX=null;
+function srvPlay(o,rate){return new Promise(res=>{if(!VCX||VCX.state==='closed'){try{VCX=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000})}catch(e){return res(false)}}
+  const cx=VCX,nodes=new Set(),sp=clamp(rate||1,.7,1.3);let i=0,at=0,have=0,on=false,end=false,tm=0;if(cx.state!=='running')cx.resume().catch(()=>{});
+  const fin=ok=>{if(end)return;end=true;clearTimeout(tm);if(o.on===pump)o.on=null;nodes.forEach(n=>{try{n.stop()}catch(e){}});if(srvAu===me)srvAu=null;setTalk(false);res(ok)};
+  const me={pause:()=>fin(true)};srvAu=me;
+  function pump(){if(end)return;if(!on){have=o.c.reduce((n,x)=>n+x.length,0);if(!have&&o.done)return fin(false);if(have<6000&&!o.done)return;
+    if(cx.state!=='running'){if(!tm)tm=setTimeout(()=>{tm=0;cx.state==='running'?pump():fin(false)},900);return}on=true;at=cx.currentTime+.06;setTalk(true)}
+   while(i<o.c.length){let n=0,j=i;while(j<o.c.length&&n<12000)n+=o.c[j++].length;const b=cx.createBuffer(1,n,24000),f=b.getChannelData(0);let q=0;for(;i<j;i++)for(const x of o.c[i])f[q++]=MU[x];
+    const s=cx.createBufferSource();s.buffer=b;s.playbackRate.value=sp;s.connect(cx.destination);if(at<cx.currentTime)at=cx.currentTime+.05;s.start(at);at+=n/24000/sp;nodes.add(s);s.onended=()=>nodes.delete(s)}
+   if(o.done){clearTimeout(tm);tm=setTimeout(()=>fin(true),Math.max(0,(at-cx.currentTime)*1000)+60)}}
+  o.on=pump;pump()})}
 function hush(){sayTok++;if(srvAu){try{srvAu.pause()}catch(e){}srvAu=null}if(TTS&&TTS.stop)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}}
 /* says lines in order; resolves true when everything was heard */
 async function sayLines(lines){lines=lines.filter(l=>l&&l.text);if(!lines.length)return false;const tok=++sayTok;if(srvAu){try{srvAu.pause()}catch(e){}srvAu=null}
  if(INCLAUDE){if(!TTS)return false;try{await TTS.speak(toLines(lines),{rate:RATE});return true}catch(e){if(e&&['upstream_error','invalid_argument'].includes(e.code)){try{await TTS.speak(lines.map(l=>({text:String(l.text).slice(0,1900)})));return true}catch(x){}}return false}}
- const pre=lines.map(l=>(l.lang||'en')!=='en'&&srvVoice()?srvFetch(String(l.text),l.lang).catch(()=>null):null);
- for(let i=0;i<lines.length;i++){let ok=false;if(pre[i]){const u=await pre[i];if(tok!==sayTok)return false;if(u)ok=await srvPlay(u,RATE)}if(tok!==sayTok)return false;
+ const pre=lines.map(l=>(l.lang||'en')!=='en'&&srvVoice()?srvOpen(String(l.text),l.lang):null);
+ for(let i=0;i<lines.length;i++){let ok=false;if(pre[i])ok=await srvPlay(pre[i],RATE);if(tok!==sayTok)return false;
   if(!ok){if(!TTS)continue;try{await TTS.speak(toLines([lines[i]]),{rate:lines[i].rate||1})}catch(e){}}if(tok!==sayTok)return false}
  return true}
 function say(text,rate,lang){if(!text)return Promise.resolve(false);if(lang&&lang!=='en')return sayLines([{text,lang}]);if(INCLAUDE){if(!TTS)return Promise.resolve(false);return TTS.speak(String(text).slice(0,1900),{language:'en',rate:(rate||1)*RATE}).then(()=>true,()=>false)}return sayLines([{text,lang:'en',rate}])}
@@ -723,7 +743,7 @@ const REC=(()=>{let st=null,mr=null,ch=[],ac=null,raf=0,cancel=false;
    let heardV=false,quiet=0,t0=Date.now(),floor=.012;ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);
    raf=setInterval(()=>{an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;e=Math.sqrt(e/buf.length);const el=Date.now()-t0;if(el<350)floor=Math.max(floor,e*1.6);level(e);
     if(e>Math.min(.05,floor*1.5)){heardV=true;quiet=0}else quiet+=80;
-    if((heardV&&quiet>1700)||(!heardV&&el>8000)||el>45000){clearInterval(raf);if(mr.state!=='inactive')mr.stop()}},80);
+    if((heardV&&quiet>1150)||(!heardV&&el>8000)||el>45000){clearInterval(raf);if(mr.state!=='inactive')mr.stop()}},80);
    mr.start(250);onDState({state:'listening'})},
   stop(){if(mr&&mr.state!=='inactive')mr.stop();return Promise.resolve()},cancel(){cancel=true;this.stop()}}})();
 function level(v){document.documentElement.style.setProperty('--lv',Math.min(1,v*9).toFixed(2))}
@@ -1915,6 +1935,7 @@ document.addEventListener('click',e=>{ac();const g=e.target.closest('[data-lvl]'
   case 'game':openGame();break;
   case 'gclose':closeGame();break;
   case 'gagain':openGame();break;
+  case 'updnow':try{NATIVE.applyUpdate()}catch(e){location.reload()}break;
   case 'gsay':if(G&&G.cur)say(G.cur[0]+(G.R[G.r].k==='meet'&&G.cur[2]?'. '+G.cur[2]:''));break;
   case 'gnext':if(G&&!G.busy){G.done++;gHead();gNext(60)}break;
  }});
@@ -1927,7 +1948,7 @@ const ro=new ResizeObserver(()=>{if(M3.on)return;const w=$('map').clientWidth;if
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(route==='progress')renderProgress();if(route==='run'&&RUN&&RUN.k==='task1')drawChart()},200)});
 
 function renderAll(){renderStats();sndUI();go(route);setTimeout(applyLang,0)}
-function start(d){d=d||{};sndUI();setTimeout(applyLang,0);if(Array.isArray(d.TM))TM=d.TM;if(d.LU!=null)LU=d.LU;
+function start(d){d=d||{};if(NATIVE&&NATIVE.booted)try{NATIVE.booted()}catch(e){}sndUI();setTimeout(applyLang,0);if(Array.isArray(d.TM))TM=d.TM;if(d.LU!=null)LU=d.LU;
  go(location.hash.slice(1)||d.route||'map');
  setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),700)}},RM?0:900);
  let welcomed=false;try{welcomed=!!localStorage.getItem('ustod-welcomed')}catch(e){}

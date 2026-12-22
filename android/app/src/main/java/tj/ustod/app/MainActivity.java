@@ -27,18 +27,27 @@ import android.widget.FrameLayout;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+
 /** «Устод»: the web app from assets/www, served at an https address, plus the phone's own voice, microphone and reminders. */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String START = "https://" + HOST + "/assets/www/index.html";
 
+    /** The owner's site; the app takes newer pages from here by itself. */
+    static final String SITE = "https://ustod-app.vercel.app/";
+
     static final int REQ_WEB_MIC = 43;
+
+    private WebViewAssetLoader.AssetsPathHandler assetPages;
 
     private WebView web;
     private FrameLayout root;
     private int topColor = 0xFF0C1145, bottomColor = 0xFF0C1145;
     private PermissionRequest pendingMic;
     private NativeBridge bridge;
+    private Updater updater;
+    private long lastCheck;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -81,9 +90,13 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
 
+        assetPages = new WebViewAssetLoader.AssetsPathHandler(this);
+        updater = new Updater(new File(getFilesDir(), "pages"), SITE, p -> getAssets().open("www/" + p));
+        updater.choose();
+
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", this::page)
                 .build();
 
         bridge = new NativeBridge(this, web);
@@ -115,6 +128,43 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         if (web.getUrl() == null) web.loadUrl(START);
         Reminders.schedule(this);
+    }
+
+    /** A page file: the downloaded newer one when there is one, otherwise the one inside the APK. */
+    private WebResourceResponse page(String path) {
+        File dir = updater.active;
+        if (dir != null && path.startsWith("www/")) {
+            WebResourceResponse r = new WebViewAssetLoader.InternalStoragePathHandler(this, dir).handle(path.substring(4));
+            if (r != null && r.getData() != null) return r;
+        }
+        return assetPages.handle(path);
+    }
+
+    /** Looks for newer pages in the background, at most every 20 minutes. */
+    private void lookForUpdate() {
+        long now = System.currentTimeMillis();
+        if (now - lastCheck < 20 * 60000L) return;
+        lastCheck = now;
+        new Thread(() -> {
+            try {
+                String v = updater.check();
+                if (v != null) bridge.emitUpdate(v);
+            } catch (Exception e) {
+                lastCheck = 0; // no internet or an unfinished download: try again next time
+            }
+        }).start();
+    }
+
+    void booted() {
+        updater.booted();
+    }
+
+    void applyUpdate() {
+        runOnUiThread(() -> {
+            updater.choose();
+            web.clearCache(true);
+            web.loadUrl(START);
+        });
     }
 
     /** The page records the learner's voice itself: only our own page, and only the microphone. */
@@ -211,6 +261,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        lookForUpdate();
     }
 
     @Override

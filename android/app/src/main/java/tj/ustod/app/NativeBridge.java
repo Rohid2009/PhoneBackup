@@ -312,6 +312,24 @@ public class NativeBridge implements TextToSpeech.OnInitListener {
         return "{\"platform\":\"android\",\"sdk\":" + Build.VERSION.SDK_INT + "}";
     }
 
+    // ---------- the app updates its own pages ----------
+    @JavascriptInterface
+    public void booted() {
+        ((MainActivity) act).booted();
+    }
+
+    @JavascriptInterface
+    public void applyUpdate() {
+        ((MainActivity) act).applyUpdate();
+    }
+
+    void emitUpdate(String v) {
+        try {
+            emit("update", new JSONObject().put("v", v));
+        } catch (Exception ignored) {
+        }
+    }
+
     // ---------- lifecycle ----------
     void onPermission(int code, boolean granted) {
         if (code == REQ_MIC) {
